@@ -7,7 +7,6 @@ export const PEOPLE: { id: PersonId; name: string }[] = [
   { id: "yahel", name: "יהל" },
   { id: "ofir", name: "אופיר" },
   { id: "lauren", name: "לורן" },
-  { id: "shir", name: "שיר" },
   { id: "michal", name: "מיכל" },
   { id: "yonatan", name: "יונתן" },
 ];
@@ -15,10 +14,9 @@ export const personName = (id?: PersonId | null) => PEOPLE.find((p) => p.id === 
 
 const VN: PersonId[] = ["shahar", "adi", "roni", "yahel", "ofir", "lauren"];
 const DUO: PersonId[] = ["shahar", "adi"];
-const TRIO: PersonId[] = ["shahar", "adi", "shir"];
 /** A starting split the group can change in the app. */
 const VN_ROOMS = { shahar: 1, adi: 1, roni: 2, yahel: 2, ofir: 3, lauren: 3 };
-const ONE_ROOM = { shahar: 1, adi: 1, shir: 1 };
+const ONE_ROOM = { shahar: 1, adi: 1 };
 
 /** Subscores come in Booking's page order: location, cleanliness, value, facilities, comfort, staff. */
 function bf(score: number, reviews: number, stars: number | null, photos: number, type: string, s: number[], squares = false): BookingFacts {
@@ -53,15 +51,15 @@ const stops: Stop[] = [
     center: { name: "שער טה פה", ll: [18.7877625, 98.9932697] }, area: "ליד שער טה פה", pickId: "kiri",
     why: "הכי טוב בכל קטגוריה (9.4–9.8), 4 כוכבים, בריכה ו־7־Eleven ב־40 מ׳. Signature עולה חצי, אבל נמוך ב־0.6 בציון המנורמל, אז הפער גדול מדי.",
     rides: "Grab ו־Bolt עובדים. Bolt בדרך כלל קצת יותר זול." },
-  { id: "samui", name: "קו סמוי", country: "th", from: "2026-11-19", to: "2026-11-23", people: TRIO, adults: 3, rooms: 1, roomOf: ONE_ROOM,
+  { id: "samui", name: "קו סמוי", country: "th", from: "2026-11-19", to: "2026-11-23", people: DUO, adults: 2, rooms: 1, roomOf: ONE_ROOM,
     center: { name: "Ark Bar", ll: [9.530268, 100.064635] }, area: "צ׳אוונג, ליד Ark Bar", pickId: "chaweng-garden",
     why: "הכי מבוסס בסמוי: 9.0 על 2,580 ביקורות. על החוף, עם 2 בריכות וארוחת בוקר, 3 דקות מ־Ark Bar בלי לגור בתוך הרעש.",
     rides: "Grab עובד בצ׳אוונג אבל יקר. Bolt לא פועל בסמוי. InDrive בדרך כלל זול יותר." },
-  { id: "phangan", name: "קו פנגן", country: "th", from: "2026-11-23", to: "2026-11-26", people: TRIO, adults: 3, rooms: 1, roomOf: ONE_ROOM,
+  { id: "phangan", name: "קו פנגן", country: "th", from: "2026-11-23", to: "2026-11-26", people: DUO, adults: 2, rooms: 1, roomOf: ONE_ROOM,
     center: { name: "האד רין", ll: [9.6756244, 100.065587] }, area: "באן טאי. להאד רין רק במונית", pickId: "yangyai-lodge",
     why: "9.6 על 365 ביקורות, עם בריכה, וב־$27 לאדם ללילה. CheeVa על החוף מקבל ציון מנורמל גבוה רק ב־0.2, אבל עולה 77% יותר, אז הלודג׳ מנצח בתמורה למחיר. שימו לב: הוא לא על החוף, והמיטה השלישית היא קומותיים.",
     rides: "Grab ו־Bolt לא עובדים. סונגטאו או מונית דרך המלון, סוגרים מחיר מראש." },
-  { id: "tao", name: "קו טאו", country: "th", from: "2026-11-26", to: "2026-11-28", people: TRIO, adults: 3, rooms: 1, roomOf: ONE_ROOM,
+  { id: "tao", name: "קו טאו", country: "th", from: "2026-11-26", to: "2026-11-28", people: DUO, adults: 2, rooms: 1, roomOf: ONE_ROOM,
     center: { name: "מרכז סאירי", ll: [10.0972788, 99.827833] }, area: "חוף סאירי", pickId: "simple-life",
     why: "בקו טאו המקומות עם הציונים הכי גבוהים הם הוסטלים. מבין המלונות, Simple Life מוביל: 2 בריכות, מרפסת ומיקום 9.4.",
     rides: "Grab ו־Bolt לא עובדים. טנדרים ומוניות־אופנוע במחיר קבוע." },
