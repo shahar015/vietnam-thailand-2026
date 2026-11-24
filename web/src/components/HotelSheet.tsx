@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { normalize, PRIOR_MEAN, typeLabel } from "@/lib/score";
 import type { BookingFacts } from "@/lib/types";
-import { bookingUrl, getThere, headcount, perNight, pickOf } from "@/lib/trip";
+import { areaOf, centerOf, toCenterLabel, getThere, headcount, nights, perNight, pickOf } from "@/lib/trip";
+import { BookButtons } from "./BookButtons";
 import type { AppApi } from "./TripApp";
 import { BookedMark, Button, ClaudeMark, FriendMark, Icon, InfoStrip, Row, Section, Sheet } from "./ui";
 
@@ -19,14 +20,16 @@ export function HotelSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
   const n = h.booking ? normalize(h.booking) : null;
   const pp = perNight(h, stop);
   const there = getThere(h, stop);
+  const center = centerOf(h, stop);
+  const area = areaOf(h, stop);
   const mins = (s?: string) => s?.match(/~(\d+)/)?.[1];
   const kind = [typeLabel(h.booking?.type), h.booking?.stars ? `${h.booking.stars.n} ${h.booking.stars.kind === "stars" ? "כוכבים" : "כוכבים לפי Booking"}` : null].filter(Boolean).join(", ");
 
   const strip = [
     n && { label: "הציון שלנו", value: n.score.toFixed(1) },
     h.booking && { label: "Booking", value: h.booking.score.toFixed(1), sub: `${h.booking.reviews.toLocaleString("en-US")} ביקורות` },
-    pp != null && { label: "לאדם ללילה", value: `$${Math.round(pp)}`, sub: `$${h.priceTotal} סה״כ` },
-    there && { label: `עד ${stop.center?.name ?? "המרכז"}`, value: `${mins(there.walk ?? there.ride)} דק׳`, sub: there.walk ? "ברגל" : "במונית" },
+    pp != null && { label: "לאדם ללילה", value: `$${Math.round(pp)}`, sub: `$${Math.round(pp * nights(stop) * stop.adults)} סה״כ` },
+    there && { label: toCenterLabel(center), value: `${mins(there.walk ?? there.ride)} דק׳`, sub: there.walk ? "ברגל" : "במונית" },
   ].filter(Boolean) as { label: string; value: string; sub?: string }[];
 
   return (
@@ -41,14 +44,16 @@ export function HotelSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
         </div>
       </div>
 
-      <Section footer={`Booking נפתח עם התאריכים ועם ${headcount(stop)} אנשים ב־${stop.rooms === 1 ? "חדר אחד" : `${stop.rooms} חדרים`}, לפי החלוקה לחדרים.`}>
+      <Section footer={`Booking ו־Agoda נפתחים עם התאריכים ועם ${headcount(stop)} אנשים ב־${stop.rooms === 1 ? "חדר אחד" : `${stop.rooms} חדרים`}, לפי החלוקה לחדרים.`}>
         {strip.length > 0 && <div className="px-1 pt-3"><InfoStrip items={strip} /></div>}
         <div className="flex gap-2.5 p-4">
-          <Button kind="prominent" href={bookingUrl(h, stop)}>Booking <Icon name="external" size={17} /></Button>
-          {!isPick && !stop.bookedId && (
-            <Button onClick={async () => { if (await api.run({ op: "setPick", stopId: stop.id, hotelId: h.id })) onClose(); }}>בחירה כהמלצה</Button>
-          )}
+          <div className="flex-1"><BookButtons hotel={h} stop={stop} /></div>
         </div>
+        {!isPick && !stop.bookedId && (
+          <div className="flex px-4 pb-4">
+            <Button onClick={async () => { if (await api.run({ op: "setPick", stopId: stop.id, hotelId: h.id })) onClose(); }}>בחירה כהמלצה</Button>
+          </div>
+        )}
       </Section>
 
       <Section footer={stop.bookedId && stop.bookedId !== h.id
@@ -85,12 +90,13 @@ export function HotelSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
         <Section title="למה הוא לא ההמלצה"><p className="px-4 py-3.5 text-[17px] leading-[24px]">{h.cons}</p></Section>
       )}
 
-      {(h.room || h.facilities?.length || there || h.shop || (stop.country === "th" && stop.rides)) && (
+      {(h.room || h.facilities?.length || there || area || h.shop || (stop.country === "th" && stop.rides)) && (
         <Section title="פרטים">
           {h.room && <Row leading={<Icon name="bed" className="text-label2" />}><Fact label="חדרים" value={h.room} /></Row>}
           {h.facilities?.length ? <Row leading={<Icon name="star" className="text-label2" />}><Fact label="במלון" value={h.facilities.join(", ")} /></Row> : null}
-          {there?.walk && <Row leading={<Icon name="walk" className="text-label2" />}><Fact label={`עד ${stop.center?.name}`} value={there.walk} /></Row>}
-          {there?.ride && <Row leading={<Icon name="car" className="text-label2" />}><Fact label={there.walk ? "במונית" : `עד ${stop.center?.name}`} value={there.ride} /></Row>}
+          {area && <Row leading={<Icon name="pin" className="text-label2" />}><Fact label="אזור" value={area.name} /></Row>}
+          {there?.walk && <Row leading={<Icon name="walk" className="text-label2" />}><Fact label={`עד ${center?.name}`} value={there.walk} /></Row>}
+          {there?.ride && <Row leading={<Icon name="car" className="text-label2" />}><Fact label={there.walk ? "במונית" : `עד ${center?.name}`} value={there.ride} /></Row>}
           {stop.country === "th" && <Row leading={<Icon name="cart" className="text-label2" />}><Fact label="מינימרקט" value={h.shop ?? "עוד לא נבדק"} /></Row>}
           {stop.country === "th" && stop.rides && <Row leading={<Icon name="car" className="text-label2" />}><Fact label="Grab ו־Bolt" value={stop.rides} /></Row>}
         </Section>

@@ -30,8 +30,14 @@ export type Hotel = {
   url?: string;
   ll?: [number, number];
   booking?: BookingFacts;
-  /** Total for the whole stay and group, USD. */
+  /** Total for the whole stay and group on Booking, USD. */
   priceTotal?: number;
+  /** Agoda hotel path such as "/sotetsu-grand-fresa-bangkok/hotel/bangkok-th.html". */
+  agoda?: string;
+  /** Total for the whole stay and group on Agoda, USD with taxes. */
+  agodaTotal?: number;
+  /** The neighborhood it belongs to, one of its stop's `areas`. */
+  areaId?: string;
   room?: string;
   facilities?: string[];
   pros?: string[];
@@ -43,6 +49,18 @@ export type Hotel = {
   needsResearch?: boolean;
   researchedAt?: string;
   hidden?: boolean;
+};
+
+/** A neighborhood worth sleeping in, with its own center for distances. */
+export type Area = {
+  id: string;
+  /** Short, for the area switch. */
+  name: string;
+  /** What it's like, one or two sentences. */
+  about: string;
+  pros: string[];
+  cons: string;
+  center: { name: string; ll: [number, number] };
 };
 
 export type Stop = {
@@ -60,6 +78,8 @@ export type Stop = {
   roomOf?: Partial<Record<PersonId, number>>;
   center?: { name: string; ll: [number, number] };
   area?: string;
+  /** Neighborhoods compared side by side, each with cheaper and pricier hotels. */
+  areas?: Area[];
   why?: string;
   rides?: string;
   pickId?: string;

@@ -11,6 +11,7 @@ const P: Record<string, string> = {
   changes: "M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5m0-5v5h5M12 7.5V12l3 2",
   chevron: "M15 5.5 8.5 12l6.5 6.5",
   plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
   xmark: "M6.5 6.5l11 11m0-11-11 11",
   check: "M5 12.5 10 17.5 19 6.5",
   flight: "M10.5 21v-6.5L3 17v-2l7.5-4.5V4.5a1.5 1.5 0 0 1 3 0v6L21 15v2l-7.5-2.5V21l-1.5-1Z",

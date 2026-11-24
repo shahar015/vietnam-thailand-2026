@@ -1,9 +1,11 @@
 import { personName } from "@/lib/seed";
 import { typeLabel } from "@/lib/score";
-import { DOW, bookingUrl, dates, dayMonth, getThere, isFullMoon, spanText, headcount, hotelsOf, nights, perNight, pickOf, roomsOf, scoreOf, weekday } from "@/lib/trip";
+import { DOW, centerOf, toCenterLabel, dates, dayMonth, getThere, isFullMoon, spanText, headcount, hotelsOf, nights, perNight, perNightOn, pickOf, roomsOf, scoreOf, tierOf, weekday } from "@/lib/trip";
 import type { Hotel, Stop } from "@/lib/types";
+import { AreaGuide } from "./AreaGuide";
+import { BookButtons } from "./BookButtons";
 import type { AppApi } from "./TripApp";
-import { BookedMark, Button, ClaudeMark, FriendMark, GlassPill, Icon, InfoStrip, Moon, Row, Screen, Section, Tip } from "./ui";
+import { BookedMark, ClaudeMark, FriendMark, GlassPill, Icon, InfoStrip, Moon, Row, Screen, Section, Tip } from "./ui";
 
 export const dateSpan = (st: Stop) => spanText(st.from, st.to);
 const names = (ps: string[]) => (ps.length < 2 ? ps.join("") : `${ps.slice(0, -1).join(", ")} ו${ps.at(-1)}`);
@@ -13,7 +15,9 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
   if (!stop) return null;
   const list = hotelsOf(api.state, stop.id);
   const pick = pickOf(api.state, stop);
-  const others = list.filter((h) => h.id !== pick?.id);
+  // Hotels in a neighborhood's price lists aren't repeated below them.
+  const listed = (h: Hotel) => !!stop.areas?.some((a) => a.id === h.areaId) && tierOf(h, stop) != null;
+  const others = list.filter((h) => h.id !== pick?.id && !listed(h));
   const n = nights(stop);
 
   return (
@@ -51,12 +55,14 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
           </Section>
         )}
 
+        {stop.areas?.length ? <AreaGuide api={api} stop={stop} /> : null}
+
         {others.length > 0 && (
           <Tip id="add-hotel" title="מצאתם מלון אחר?">
             הוסיפו אותו בסוף הרשימה. אפשר לבחור אותו כהמלצה מיד, וקלוד יבדוק אותו ויוסיף ציון, יתרונות וחסרונות.
           </Tip>
         )}
-        <Section title={stop.bookedId ? "אפשרויות שנבדקו" : stop.lodgingNote ? "מלון משלנו" : "חלופות"}
+        <Section title={stop.bookedId ? "אפשרויות שנבדקו" : stop.lodgingNote ? "מלון משלנו" : stop.areas?.length ? "מלונות נוספים" : "חלופות"}
           footer={others.length > 0 ? "הציון הגדול הוא הציון שלנו: הדירוג ב־Booking, מתוקן לפי כמות הביקורות, כוכבים, איכות הדף, סוג המקום ומיקום." : undefined}>
           {others.map((h) => <HotelLine key={h.id} api={api} stop={stop} hotel={h} />)}
           <Row onClick={() => api.open({ kind: "addHotel", stopId: stop.id })} chevron={false} tone="tint"
@@ -93,7 +99,7 @@ function PlaceCard({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel: Hotel
     b && { label: "הציון שלנו", value: scoreOf(hotel)!.toFixed(1) },
     b && { label: "Booking", value: b.score.toFixed(1), sub: `${b.reviews.toLocaleString("en-US")} ביקורות` },
     pp != null && { label: "לאדם ללילה", value: `$${Math.round(pp)}` },
-    there && { label: `עד ${stop.center?.name ?? "המרכז"}`, value: `${mins(there.walk ?? there.ride)} דק׳`, sub: there.walk ? "ברגל" : "במונית" },
+    there && { label: toCenterLabel(centerOf(hotel, stop)), value: `${mins(there.walk ?? there.ride)} דק׳`, sub: there.walk ? "ברגל" : "במונית" },
   ].filter(Boolean) as { label: string; value: string; sub?: string }[];
   const kind = [typeLabel(b?.type), b?.stars ? `${b.stars.n} כוכבים` : null].filter(Boolean).join(", ");
 
@@ -116,10 +122,7 @@ function PlaceCard({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel: Hotel
         )}
       </button>
       {items.length > 0 && <div className="px-1 pb-3"><InfoStrip items={items} /></div>}
-      <div className="flex gap-2.5 px-4 pb-4">
-        <Button kind="prominent" href={bookingUrl(hotel, stop)}>Booking <Icon name="external" size={17} /></Button>
-        <Button onClick={() => api.open({ kind: "hotel", id: hotel.id })}>פרטים</Button>
-      </div>
+      <div className="px-4 pb-4"><BookButtons hotel={hotel} stop={stop} /></div>
     </Section>
   );
 }
@@ -156,11 +159,14 @@ function Rooms({ api, stop }: { api: AppApi; stop: Stop }) {
 /** One hotel in a list, with our score on the trailing side so the column reads like a ranking. */
 export function HotelLine({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel: Hotel }) {
   const pp = perNight(hotel, stop);
+  const on = perNightOn(hotel, stop);
   const there = getThere(hotel, stop);
   const s = scoreOf(hotel);
+  const isPick = pickOf(api.state, stop)?.id === hotel.id;
+  const booked = stop.bookedId === hotel.id;
   // Separate pieces rather than one comma-joined string, so numbers don't reorder in right-to-left text.
   const meta = [
-    pp != null ? `$${Math.round(pp)} לאדם ללילה` : null,
+    pp != null ? `$${Math.round(pp)} לאדם ללילה${on.agoda != null && pp === on.agoda && on.agoda !== on.booking ? " ב־Agoda" : ""}` : null,
     there?.walk ? there.walk.split(" (")[0].replace("~", "") : there?.ride ? there.ride.split(" (")[0].replace("~", "") : null,
   ].filter(Boolean) as string[];
   return (
@@ -175,8 +181,11 @@ export function HotelLine({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel
       {meta.length > 0 && (
         <span className="mt-0.5 flex flex-wrap gap-x-3 text-[15px] text-label2 tabular">{meta.map((m) => <span key={m}>{m}</span>)}</span>
       )}
-      {(hotel.needsResearch || hotel.addedBy !== undefined) && (
+      {(isPick || hotel.needsResearch || hotel.addedBy !== undefined) && (
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+          {booked ? <BookedMark /> : isPick && (
+            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-tint"><Icon name="star" size={14} weight={2.2} />ההמלצה</span>
+          )}
           {hotel.needsResearch && <ClaudeMark />}
           {hotel.addedBy !== undefined && <FriendMark by={hotel.addedBy} />}
         </span>

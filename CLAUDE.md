@@ -38,6 +38,8 @@ Key files: `lib/types.ts` (data model and ops), `lib/score.ts` (our score), `lib
 - `Stop.bookedId` = the hotel we actually booked (op `setBooked`, or `addHotel` with `booked: true`); it wins over `pickId` everywhere. A booked hotel a friend added still waits for Claude, who should fill in its details but never change the booking.
 - Never delete; set `hidden: true`. Keep `addedBy` forever: the purple "הצעה של X" mark must stay after research.
 - Pick rule: the highest normalized score wins, unless another hotel is within 0.25 of it and costs 60% or less. Then the cheaper one wins on value. `Stop.why` explains the pick in Hebrew. A friend can set a pick themselves; respect it unless asked.
+- **Areas (Thailand, from 24 Nov):** `Stop.areas` lists 2–3 neighborhoods, each with `about`, `pros`, `cons` and its own `center` for distances. `Hotel.areaId` puts a hotel in one. The stop screen shows an area switch, the area card, then two lists split by `TIER_SPLIT` in `lib/trip.ts`: under $40 per person per night is "בסביבות $30", from $40 is "בסביבות $50". Hotels with no area or no price fall to "מלונות נוספים".
+- `Hotel.agoda` = the Agoda hotel path (`/name/hotel/city-th.html`), `Hotel.agodaTotal` = Agoda's USD total for the stay with taxes. The shown price is the cheaper of Booking and Agoda, and both get a button.
 
 ## Research runbook (checking friends' suggestions)
 
@@ -96,7 +98,11 @@ How to collect (save tokens):
   - Offer prices are per room per night, including taxes.
   - Each offer's `rooms_left` says how many of that type are free, and Agoda may list a type with fewer than you asked for.
 
-  In the browser, Agoda prices load only on screen, so they cost screenshots. Friends' Agoda share links (`agoda.com/sh-app/…`) redirect to the hotel page with their dates; check that the checkout matches the stop.
+  To find a hotel's Agoda path, in an agoda.com tab: `GET /api/cronos/search/GetUnifiedSuggestResult/3/1/1/0/en-us/?searchText=<name>&origin=IL&cid=-1&pageTypeId=1` gives the property id (`ObjectId`). Then `fetch('/accom/property?propertyId=<id>')` and take the `defaultSearchURL` path from the HTML. It may carry the hotel's old name (Paradox is `four-points-by-sheraton-bangkok-sukhumvit-15-h9568160`); that's fine. The hotelrate quote needs that real path; `/accom/property` URLs fall back to a search. In Git Bash, pass paths without a leading slash, or set `MSYS_NO_PATHCONV=1`.
+
+  Booking area searches: `ss=<landmark>` with `order=distance_from_search` returns at most 20 cards and ignores `offset`, so split by nightly price with `nflt=price=USD-<lo>-<hi>-1` buckets.
+
+  In the browser, Agoda prices load only on screen, so they cost screenshots. From Israel, Agoda's search cards show ₪. Friends' Agoda share links (`agoda.com/sh-app/…`) redirect to the hotel page with their dates; check that the checkout matches the stop.
 - **Airbnb:** use the `airbnb` MCP with `ignoreRobotsText: true` (the owner approved it). For ratings, read the listing page's embedded JSON (`guestSatisfactionOverall`, `reviewCount`).
 - Never book or pay. Give links, and remind the owner when a rate is non-refundable or only a few rooms are left.
 

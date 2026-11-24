@@ -75,8 +75,26 @@ export function roomsOf(st: Stop): { rooms: PersonId[][]; unassigned: PersonId[]
 }
 
 /** Per person, split by the headcount the price was researched for (`adults`), not today's list. */
-export const perNight = (h: Hotel, st: Stop) =>
-  h.priceTotal ? h.priceTotal / Math.max(1, nights(st)) / Math.max(1, st.adults) : undefined;
+const perPerson = (total: number | undefined, st: Stop) =>
+  total ? total / Math.max(1, nights(st)) / Math.max(1, st.adults) : undefined;
+export const perNightOn = (h: Hotel, st: Stop) => ({ booking: perPerson(h.priceTotal, st), agoda: perPerson(h.agodaTotal, st) });
+/** The cheaper of Booking and Agoda, per person per night. */
+export const perNight = (h: Hotel, st: Stop) => {
+  const { booking, agoda } = perNightOn(h, st);
+  return booking != null && agoda != null ? Math.min(booking, agoda) : booking ?? agoda;
+};
+
+/** Per person per night: under this is the cheaper list ("around $30"), from it the pricier one ("around $50"). */
+export const TIER_SPLIT = 40;
+export type Tier = "low" | "high";
+export const tierOf = (h: Hotel, st: Stop): Tier | undefined => {
+  const pp = perNight(h, st);
+  return pp == null ? undefined : pp < TIER_SPLIT ? "low" : "high";
+};
+
+export const areaOf = (h: Hotel, st: Stop) => st.areas?.find((a) => a.id === h.areaId);
+/** Where distances for this hotel are measured from: its neighborhood's center, or the stop's. */
+export const centerOf = (h: Hotel, st: Stop) => areaOf(h, st)?.center ?? st.center;
 
 export function bookingUrl(h: Hotel, st: Stop) {
   if (h.url) return h.url;
@@ -88,6 +106,16 @@ export function bookingUrl(h: Hotel, st: Stop) {
   return `https://www.booking.com/hotel/${h.slug}.html?${q}`;
 }
 
+export function agodaUrl(h: Hotel, st: Stop) {
+  const q = new URLSearchParams({
+    checkIn: st.from, los: String(nights(st)), adults: String(headcount(st)), rooms: String(st.rooms),
+    children: "0", currencyCode: "USD",
+  });
+  if (h.agoda) return `https://www.agoda.com${h.agoda}?${q}`;
+  q.set("textToSearch", h.name);
+  return `https://www.agoda.com/search?${q}`;
+}
+
 export function distanceM(a: [number, number], b: [number, number]) {
   const R = 6371000, r = Math.PI / 180;
   const dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
@@ -97,8 +125,9 @@ export function distanceM(a: [number, number], b: [number, number]) {
 
 /** Rough door-to-door estimate: streets are ~1.3× the straight line, walking 80 m/min. */
 export function getThere(h: Hotel, st: Stop): { walk?: string; ride?: string } | null {
-  if (!h.ll || !st.center) return null;
-  const m = distanceM(h.ll, st.center.ll) * 1.3;
+  const c = centerOf(h, st);
+  if (!h.ll || !c) return null;
+  const m = distanceM(h.ll, c.ll) * 1.3;
   const walkMin = Math.max(1, Math.round(m / 80));
   const rideMin = Math.max(3, Math.round(m / 400) + 3);
   const dist = m < 1000 ? `${Math.round(m / 10) * 10} מ׳` : `${(m / 1000).toFixed(1)} ק״מ`;
@@ -143,3 +172,6 @@ export const researchQueue = (t: TripState) => ({
   hotels: t.hotels.filter((h) => h.needsResearch && !h.hidden),
   moves: t.moves.filter((m) => m.needsResearch && !m.hidden),
 });
+
+/** "עד שער טה פה" for the info strips; long center names fall back to "עד המרכז" so the strip stays one line. */
+export const toCenterLabel = (c?: { name: string }) => (c && c.name.length <= 14 ? `עד ${c.name}` : "עד המרכז");
