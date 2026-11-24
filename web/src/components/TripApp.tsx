@@ -13,9 +13,9 @@ import { RouteTab } from "./RouteTab";
 import { StopView } from "./StopView";
 import { AddHotelSheet, AddMoveSheet, AddNoteSheet, AddStopSheet, EditStopSheet, RoomsSheet } from "./forms";
 import { Icon } from "./ui";
-import { useHistoryView, type Modal, type Tab, type View } from "./useHistoryView";
+import { useScreen, type Modal, type Tab } from "./useScreen";
 
-export type { Modal, Tab } from "./useHistoryView";
+export type { Modal, Tab } from "./useScreen";
 
 export type AppApi = {
   state: TripState;
@@ -50,29 +50,21 @@ const useLocal = (key: string, server: string | null = null) =>
   useSyncExternalStore(subscribe, () => readLocal(key), () => server);
 const noop = () => () => {};
 
-const SERVER_VIEW: View = { tab: "route", stopId: null, day: TRIP_START, modal: null };
-const homeView = (): View => {
-  const t = todayISO();
-  return { ...SERVER_VIEW, day: t >= TRIP_START && t <= TRIP_END ? t : TRIP_START };
-};
 
 export function TripApp({ initial }: { initial: TripState }) {
   const [state, setState] = useState(initial);
-  // A link may name a stop or hotel that was removed since; open the route list instead.
-  const clean = useCallback((v: View): View => {
-    const stopOk = (id: string) => state.stops.some((s) => s.id === id);
-    const m = v.modal;
-    const modalOk = !m || (m.kind === "hotel" ? state.hotels.some((h) => h.id === m.id) : "stopId" in m ? stopOk(m.stopId) : true);
-    return { ...v, stopId: v.stopId && stopOk(v.stopId) ? v.stopId : null, modal: modalOk ? m : null };
-  }, [state]);
-  const { view, push, replace, back, home } = useHistoryView(SERVER_VIEW, homeView, clean);
-  const { tab, stopId, day, modal } = view;
+  const { screen, go, set, back } = useScreen();
+  const { tab, modal } = screen;
+  // A link may name a stop that was removed since; show the route list instead.
+  const stopId = screen.stopId && state.stops.some((s) => s.id === screen.stopId) ? screen.stopId : null;
   const me = useLocal(ME_KEY) as PersonId | null;
   // "1" on the server so the welcome sheet never flashes before the phone's storage is read.
   const welcomed = useLocal(WELCOME_KEY, "1");
   const [replay, setReplay] = useState(false);
   const welcome = !welcomed || replay;
   const today = useSyncExternalStore(noop, todayISO, () => null);
+  // The calendar opens on today during the trip, unless the URL names a day.
+  const day = screen.day ?? (today && today >= TRIP_START && today <= TRIP_END ? today : TRIP_START);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -110,10 +102,10 @@ export function TripApp({ initial }: { initial: TripState }) {
     }
   }, [me]);
 
-  // Every sheet is a step in the browser history: the phone's back button closes it, and a form opened
-  // from a hotel or a day goes back to that sheet.
-  const open = useCallback((m: Modal) => push({ modal: m }), [push]);
-  const swap = useCallback((m: Modal) => replace({ modal: m }), [replace]);
+  // Each sheet is its own screen in the URL: back closes it, and a form opened from a hotel or a day
+  // goes back to that sheet.
+  const open = useCallback((m: Modal) => go({ modal: m }), [go]);
+  const swap = useCallback((m: Modal) => set({ modal: m }), [set]);
   const close = useCallback(() => back({ modal: null }), [back]);
 
   const chooseMe = useCallback((id: PersonId | null) => writeLocal(ME_KEY, id), []);
@@ -130,29 +122,29 @@ export function TripApp({ initial }: { initial: TripState }) {
 
   const api: AppApi = useMemo(() => ({
     state, me, run, open, swap, busy, today, meButton,
-    showStop: (id: string) => push({ tab: "route", stopId: id, modal: null }),
-    showDay: (date: string) => push({ tab: "days", stopId: null, day: date, modal: null }),
+    showStop: (id: string) => go({ tab: "route", stopId: id, day: null, modal: null }),
+    showDay: (date: string) => go({ tab: "days", stopId: null, day: date, modal: null }),
     // meButton is rebuilt each render; it only depends on `me`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [state, me, run, open, swap, push, busy, today]);
+  }), [state, me, run, open, swap, go, busy, today]);
 
   const pending = useMemo(() => {
     const q = researchQueue(state);
     return q.stops.length + q.hotels.length + q.moves.length;
   }, [state]);
 
-  // The route list is home: other tabs sit one step above it, so back from them returns there.
+  // A tab is a new screen, so back returns to the one before. Tapping the open tab scrolls to its top,
+  // or, inside a stop, shows the route list.
   const goTab = (id: Tab) => {
-    if (id === "route") home(null);
-    else if (id === tab) window.scrollTo({ top: 0 });
-    else home({ tab: id, stopId: null, modal: null });
+    if (id === tab && !(id === "route" && stopId)) window.scrollTo({ top: 0 });
+    else go({ tab: id, stopId: null, day: null, modal: null });
   };
 
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] pb-[calc(env(safe-area-inset-bottom)+110px)]">
       {tab === "route" && !stopId && <RouteTab api={api} />}
       {tab === "route" && stopId && <StopView key={stopId} api={api} stopId={stopId} onBack={() => back({ stopId: null, modal: null })} />}
-      {tab === "days" && <CalendarTab api={api} day={day} onDay={(d) => replace({ day: d })} />}
+      {tab === "days" && <CalendarTab api={api} day={day} onDay={(d) => set({ day: d })} />}
       {tab === "changes" && <ChangesTab api={api} />}
 
       <nav aria-label="ניווט ראשי" className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 mx-auto max-w-[480px] px-5">
