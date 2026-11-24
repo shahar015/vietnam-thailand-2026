@@ -13,19 +13,9 @@ import { RouteTab } from "./RouteTab";
 import { StopView } from "./StopView";
 import { AddHotelSheet, AddMoveSheet, AddNoteSheet, AddStopSheet, EditStopSheet, RoomsSheet } from "./forms";
 import { Icon } from "./ui";
+import { useHistoryView, type Modal, type Tab, type View } from "./useHistoryView";
 
-export type Tab = "route" | "days" | "changes";
-export type Modal =
-  | { kind: "day"; date: string }
-  | { kind: "hotel"; id: string }
-  | { kind: "addHotel"; stopId: string }
-  | { kind: "editStop"; stopId: string }
-  | { kind: "rooms"; stopId: string }
-  | { kind: "addStop" }
-  | { kind: "addMove"; date: string }
-  | { kind: "addNote"; date: string }
-  | { kind: "me" }
-  | null;
+export type { Modal, Tab } from "./useHistoryView";
 
 export type AppApi = {
   state: TripState;
@@ -33,6 +23,8 @@ export type AppApi = {
   today: string | null;
   run: (op: OpRequest) => Promise<boolean>;
   open: (m: Modal) => void;
+  /** Replaces the open sheet with another, so back skips the first one. */
+  swap: (m: Modal) => void;
   showStop: (id: string) => void;
   showDay: (date: string) => void;
   busy: boolean;
@@ -58,13 +50,23 @@ const useLocal = (key: string, server: string | null = null) =>
   useSyncExternalStore(subscribe, () => readLocal(key), () => server);
 const noop = () => () => {};
 
+const SERVER_VIEW: View = { tab: "route", stopId: null, day: TRIP_START, modal: null };
+const homeView = (): View => {
+  const t = todayISO();
+  return { ...SERVER_VIEW, day: t >= TRIP_START && t <= TRIP_END ? t : TRIP_START };
+};
+
 export function TripApp({ initial }: { initial: TripState }) {
   const [state, setState] = useState(initial);
-  const [tab, setTab] = useState<Tab>("route");
-  const [stopId, setStopId] = useState<string | null>(null);
-  const [day, setDay] = useState(TRIP_START);
-  const [modal, setModal] = useState<Modal>(null);
-  const [, setStack] = useState<Modal[]>([]);
+  // A link may name a stop or hotel that was removed since; open the route list instead.
+  const clean = useCallback((v: View): View => {
+    const stopOk = (id: string) => state.stops.some((s) => s.id === id);
+    const m = v.modal;
+    const modalOk = !m || (m.kind === "hotel" ? state.hotels.some((h) => h.id === m.id) : "stopId" in m ? stopOk(m.stopId) : true);
+    return { ...v, stopId: v.stopId && stopOk(v.stopId) ? v.stopId : null, modal: modalOk ? m : null };
+  }, [state]);
+  const { view, push, replace, back, home } = useHistoryView(SERVER_VIEW, homeView, clean);
+  const { tab, stopId, day, modal } = view;
   const me = useLocal(ME_KEY) as PersonId | null;
   // "1" on the server so the welcome sheet never flashes before the phone's storage is read.
   const welcomed = useLocal(WELCOME_KEY, "1");
@@ -73,16 +75,6 @@ export function TripApp({ initial }: { initial: TripState }) {
   const today = useSyncExternalStore(noop, todayISO, () => null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-
-  // Open on today during the trip, or on a day from a #d24 link. Deferred so the first paint matches the server.
-  useEffect(() => {
-    queueMicrotask(() => {
-      const t = todayISO();
-      if (t >= TRIP_START && t <= TRIP_END) setDay(t);
-      const m = /^#d(\d{1,2})$/.exec(location.hash);
-      if (m) { setTab("days"); setDay(`2026-11-${m[1].padStart(2, "0")}`); }
-    });
-  }, []);
 
   // Pick up friends' changes when the app comes back to the foreground.
   useEffect(() => {
@@ -118,25 +110,17 @@ export function TripApp({ initial }: { initial: TripState }) {
     }
   }, [me]);
 
-  // One sheet at a time: a form opened from a hotel or a day replaces it, and closing the form brings it back.
-  const open = useCallback((m: Modal) => {
-    setModal((cur) => {
-      if (cur && m && (cur.kind === "day" || cur.kind === "hotel") && m.kind !== "day" && m.kind !== "hotel") setStack((s) => [...s, cur]);
-      return m;
-    });
-  }, []);
-  const close = useCallback(() => {
-    setStack((s) => {
-      setModal(s.at(-1) ?? null);
-      return s.slice(0, -1);
-    });
-  }, []);
+  // Every sheet is a step in the browser history: the phone's back button closes it, and a form opened
+  // from a hotel or a day goes back to that sheet.
+  const open = useCallback((m: Modal) => push({ modal: m }), [push]);
+  const swap = useCallback((m: Modal) => replace({ modal: m }), [replace]);
+  const close = useCallback(() => back({ modal: null }), [back]);
 
   const chooseMe = useCallback((id: PersonId | null) => writeLocal(ME_KEY, id), []);
   const finishWelcome = useCallback(() => { setReplay(false); writeLocal(WELCOME_KEY, "1"); }, []);
 
   const meButton = (
-    <button type="button" onClick={() => setModal({ kind: "me" })} aria-label={me ? `אני ${personName(me)}. להחליף` : "מי אני?"}
+    <button type="button" onClick={() => open({ kind: "me" })} aria-label={me ? `אני ${personName(me)}. להחליף` : "מי אני?"}
       className="glass press-glass flex size-11 items-center justify-center rounded-full">
       {me ? (
         <span className="flex size-[34px] items-center justify-center rounded-full bg-[linear-gradient(#a1a1a6,#86868b)] text-[16px] font-semibold text-white">{personName(me).slice(0, 1)}</span>
@@ -145,29 +129,30 @@ export function TripApp({ initial }: { initial: TripState }) {
   );
 
   const api: AppApi = useMemo(() => ({
-    state, me, run, open, busy, today, meButton,
-    showStop: (id: string) => { setModal(null); setStack([]); setTab("route"); setStopId(id); window.scrollTo({ top: 0 }); },
-    showDay: (date: string) => { setModal(null); setStack([]); setTab("days"); setDay(date); window.scrollTo({ top: 0 }); },
+    state, me, run, open, swap, busy, today, meButton,
+    showStop: (id: string) => push({ tab: "route", stopId: id, modal: null }),
+    showDay: (date: string) => push({ tab: "days", stopId: null, day: date, modal: null }),
     // meButton is rebuilt each render; it only depends on `me`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [state, me, run, open, busy, today]);
+  }), [state, me, run, open, swap, push, busy, today]);
 
   const pending = useMemo(() => {
     const q = researchQueue(state);
     return q.stops.length + q.hotels.length + q.moves.length;
   }, [state]);
 
+  // The route list is home: other tabs sit one step above it, so back from them returns there.
   const goTab = (id: Tab) => {
-    if (id === tab && id === "route") setStopId(null);
-    setTab(id);
-    window.scrollTo({ top: 0 });
+    if (id === "route") home(null);
+    else if (id === tab) window.scrollTo({ top: 0 });
+    else home({ tab: id, stopId: null, modal: null });
   };
 
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] pb-[calc(env(safe-area-inset-bottom)+110px)]">
       {tab === "route" && !stopId && <RouteTab api={api} />}
-      {tab === "route" && stopId && <StopView key={stopId} api={api} stopId={stopId} onBack={() => setStopId(null)} />}
-      {tab === "days" && <CalendarTab api={api} day={day} onDay={setDay} />}
+      {tab === "route" && stopId && <StopView key={stopId} api={api} stopId={stopId} onBack={() => back({ stopId: null, modal: null })} />}
+      {tab === "days" && <CalendarTab api={api} day={day} onDay={(d) => replace({ day: d })} />}
       {tab === "changes" && <ChangesTab api={api} />}
 
       <nav aria-label="ניווט ראשי" className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 mx-auto max-w-[480px] px-5">
@@ -189,7 +174,7 @@ export function TripApp({ initial }: { initial: TripState }) {
         </div>
       </nav>
 
-      {modal?.kind === "day" && <DaySheet api={api} date={modal.date} onClose={close} onDate={(d) => setModal({ kind: "day", date: d })} />}
+      {modal?.kind === "day" && <DaySheet api={api} date={modal.date} onClose={close} onDate={(d) => swap({ kind: "day", date: d })} />}
       {modal?.kind === "hotel" && <HotelSheet api={api} id={modal.id} onClose={close} />}
       {modal?.kind === "addHotel" && <AddHotelSheet api={api} stopId={modal.stopId} onClose={close} />}
       {modal?.kind === "editStop" && <EditStopSheet api={api} stopId={modal.stopId} onClose={close} />}
@@ -197,7 +182,7 @@ export function TripApp({ initial }: { initial: TripState }) {
       {modal?.kind === "addStop" && <AddStopSheet api={api} onClose={close} />}
       {modal?.kind === "addMove" && <AddMoveSheet api={api} date={modal.date} onClose={close} />}
       {modal?.kind === "addNote" && <AddNoteSheet api={api} date={modal.date} onClose={close} />}
-      {modal?.kind === "me" && <MeSheet me={me} onChoose={chooseMe} onClose={() => setModal(null)} onReplay={() => { setModal(null); setReplay(true); }} />}
+      {modal?.kind === "me" && <MeSheet me={me} onChoose={chooseMe} onClose={close} onReplay={() => { close(); setReplay(true); }} />}
       {welcome && !modal && <Welcome me={me} onChoose={chooseMe} onDone={finishWelcome} />}
 
       {toast && (

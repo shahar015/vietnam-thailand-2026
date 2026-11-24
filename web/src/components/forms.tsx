@@ -212,7 +212,7 @@ export function EditStopSheet({ api, stopId, onClose }: { api: AppApi; stopId: s
         <Field label="עוזבים"><input type="date" className={inputCls} min={TRIP_START} max={TRIP_END} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
       </Section>
       <Section>
-        <Row onClick={() => { onClose(); api.open({ kind: "rooms", stopId }); }}>חדרים ומי מגיע</Row>
+        <Row onClick={() => api.swap({ kind: "rooms", stopId })}>חדרים ומי מגיע</Row>
       </Section>
       <Author value={by} onChange={setBy} />
       <Section>
