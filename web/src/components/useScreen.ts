@@ -21,12 +21,15 @@ export type Modal =
   | { kind: "addNote"; date: string }
   | { kind: "me" }
   | { kind: "money"; country: string }
+  | { kind: "transit"; country: string }
+  | { kind: "place"; id: string }
+  | { kind: "ideas"; stopId: string }
   | null;
 
 export type Screen = { tab: Tab; stopId: string | null; day: string | null; modal: Modal };
 
 /** Which field of each sheet goes in the `of` param. */
-const SHEET_ARG = { day: "date", hotel: "id", addHotel: "stopId", editStop: "stopId", rooms: "stopId", addStop: null, addMove: "date", addNote: "date", me: null, money: "country" } as const;
+const SHEET_ARG = { day: "date", hotel: "id", addHotel: "stopId", editStop: "stopId", rooms: "stopId", addStop: null, addMove: "date", addNote: "date", me: null, money: "country", transit: "country", place: "id", ideas: "stopId" } as const;
 type SheetKind = keyof typeof SHEET_ARG;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 

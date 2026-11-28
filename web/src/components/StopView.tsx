@@ -1,12 +1,15 @@
 import { personName } from "@/lib/seed";
 import { typeLabel } from "@/lib/score";
-import { DOW, centerOf, toCenterLabel, dates, dayMonth, getThere, isFullMoon, spanText, headcount, hotelsOf, nights, perNight, perNightOn, pickOf, roomsOf, scoreOf, tierOf, weekday } from "@/lib/trip";
+import { centerOf, toCenterLabel, getThere, spanText, headcount, hotelsOf, nights, perNight, perNightOn, pickOf, roomsOf, scoreOf, tierOf } from "@/lib/trip";
 import type { Hotel, Stop } from "@/lib/types";
+import { plansOf } from "@/lib/plans";
 import { AreaGuide } from "./AreaGuide";
+import { StopDays } from "./DayPlan";
 import { BookButtons } from "./BookButtons";
 import { StopMoney } from "./MoneySheet";
+import { StopTransport } from "./TransportSheet";
 import type { AppApi } from "./TripApp";
-import { BookedMark, ClaudeMark, FriendMark, GlassPill, Icon, InfoStrip, Moon, Row, Screen, Section, Tip } from "./ui";
+import { BookedMark, ClaudeMark, FriendMark, GlassPill, Icon, InfoStrip, Row, Screen, Section, Tip } from "./ui";
 
 export const dateSpan = (st: Stop) => spanText(st.from, st.to);
 const names = (ps: string[]) => (ps.length < 2 ? ps.join("") : `${ps.slice(0, -1).join(", ")} ו${ps.at(-1)}`);
@@ -20,6 +23,8 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
   const listed = (h: Hotel) => !!stop.areas?.some((a) => a.id === h.areaId) && tierOf(h, stop) != null;
   const others = list.filter((h) => h.id !== pick?.id && !listed(h));
   const n = nights(stop);
+  // While a stop has planned days, the days matter more than its hotels, so they come first.
+  const planned = plansOf(api.state, stop.id).length > 0;
 
   return (
     <div className="push-enter">
@@ -39,6 +44,8 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
             </Row>
           </Section>
         )}
+
+        {planned && <StopDays api={api} stop={stop} />}
 
         {stop.lodgingNote && (
           <Section title="לינה">
@@ -72,21 +79,11 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
           </Row>
         </Section>
 
-        {stop.rides && (
-          <Section title="מוניות ואפליקציות">
-            <Row leading={<Icon name="car" className="text-label2" />}><span className="text-[15px] leading-[20px]">{stop.rides}</span></Row>
-          </Section>
-        )}
+        <StopTransport api={api} stop={stop} />
 
         <StopMoney api={api} stop={stop} />
 
-        <Section title="הלילות כאן">
-          {dates(stop.from, stop.to).slice(0, -1).map((d) => (
-            <Row key={d} onClick={() => api.open({ kind: "day", date: d })} leading={<Moon date={d} size={22} glow={isFullMoon(d)} />}>
-              יום {DOW[weekday(d)]}, {dayMonth(d)}
-            </Row>
-          ))}
-        </Section>
+        {!planned && <StopDays api={api} stop={stop} />}
       </Screen>
     </div>
   );

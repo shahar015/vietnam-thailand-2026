@@ -1,4 +1,5 @@
 import "server-only";
+import { readFileSync } from "node:fs";
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import { applyOp } from "./ops";
 import { SEED } from "./seed";
@@ -7,11 +8,14 @@ import type { OpRequest, TripState } from "./types";
 const PATH = "trip/state.json";
 const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
-// Local development without a Blob token keeps changes in memory.
+// Local development without a Blob token keeps changes in memory. LOCAL_STATE may name a JSON file
+// (a saved copy of the live state) to start from instead of the seed, to preview real data.
 let memory: TripState | null = null;
+const localStart = (): TripState =>
+  process.env.LOCAL_STATE ? (JSON.parse(readFileSync(process.env.LOCAL_STATE, "utf8")) as TripState) : SEED;
 
 async function read(): Promise<{ state: TripState; etag?: string }> {
-  if (!hasBlob()) return { state: memory ?? SEED };
+  if (!hasBlob()) return { state: (memory ??= localStart()) };
   const res = await get(PATH, { access: "private", useCache: false });
   if (!res || res.statusCode !== 200) return { state: SEED };
   const text = await new Response(res.stream).text();
@@ -25,7 +29,7 @@ export async function loadState(): Promise<TripState> {
 
 export async function commit(req: OpRequest, opts: { admin?: boolean } = {}): Promise<TripState> {
   if (!hasBlob()) {
-    memory = applyOp(memory ?? SEED, req, opts);
+    memory = applyOp(memory ?? localStart(), req, opts);
     return memory;
   }
   for (let attempt = 0; attempt < 6; attempt++) {

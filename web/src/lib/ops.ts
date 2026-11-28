@@ -4,6 +4,11 @@ const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toSt
 
 export class OpError extends Error {}
 
+/** The log target kind for each collection the research upsert may write. */
+const UPSERT_KIND: Record<string, NonNullable<LogEntry["target"]>["kind"]> = {
+  stops: "stop", hotels: "hotel", moves: "move", plans: "plan", ideas: "idea",
+};
+
 /** Applies one change. Returns a new state; never mutates the input. */
 export function applyOp(prev: TripState, req: OpRequest, opts: { admin?: boolean } = {}): TripState {
   const s: TripState = structuredClone(prev);
@@ -151,12 +156,14 @@ export function applyOp(prev: TripState, req: OpRequest, opts: { admin?: boolean
     }
     case "upsert": {
       if (!opts.admin) fail("אין הרשאה");
-      const list = s[req.collection] as (Stop | Hotel | Move)[];
+      if (!Object.hasOwn(UPSERT_KIND, req.collection)) fail("אוסף לא מוכר");
+      // States saved before day plans existed have no `plans` or `ideas` yet.
+      const list = (s[req.collection] ??= []) as { id: string }[];
       const i = list.findIndex((x) => x.id === req.item.id);
       if (i >= 0) list[i] = req.item;
       else list.push(req.item);
       if (req.text) {
-        const kind = req.collection === "stops" ? "stop" : req.collection === "hotels" ? "hotel" : "move";
+        const kind = UPSERT_KIND[req.collection];
         s.log.unshift({ id: uid("l"), at, by: null, claude: true, text: req.text, target: { kind, id: req.item.id } });
       }
       break;

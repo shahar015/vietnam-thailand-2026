@@ -116,7 +116,63 @@ export type LogEntry = {
   /** Written by Claude's research, not by one of us. */
   claude?: boolean;
   text: string;
-  target?: { kind: "stop" | "hotel" | "move" | "note"; id: string };
+  target?: { kind: "stop" | "hotel" | "move" | "note" | "plan" | "idea"; id: string };
+};
+
+/** What a place in a day plan is, for its icon. */
+export type PlanKind = "market" | "mall" | "sight" | "food" | "night" | "relax";
+
+/** One place in a day plan, or an idea not yet put on a day. */
+export type PlanItem = {
+  id: string;
+  kind: PlanKind;
+  /** Hebrew name, the one we say. */
+  title: string;
+  /** Local or English name, for maps. Shown in <bdi>. */
+  name?: string;
+  /** "10:00" or "10:00–13:00". */
+  time?: string;
+  /** Why go, one or two sentences. */
+  why?: string;
+  tips?: string[];
+  /** Opening hours, in Hebrew. */
+  hours?: string;
+  /** A constraint that shapes the plan: "רק בסוף השבוע", "סגור בשני". */
+  warn?: string;
+  price?: string;
+  ll?: [number, number];
+  link?: string;
+  /** How to get here from the place before it. */
+  getThere?: string;
+  /** Only if there is time and energy left. */
+  optional?: boolean;
+  addedBy?: PersonId | null;
+};
+
+/** A planned day at one stop: a theme and an ordered list of places. */
+export type DayPlan = {
+  id: string;
+  stopId: string;
+  date: string;
+  /** The day in a few words: "צ׳טוצ׳אק ואז צ׳יינה טאון". */
+  title: string;
+  summary?: string;
+  items: PlanItem[];
+  /** What changes if it rains. */
+  rain?: string;
+  /** "draft" is a proposal; "agreed" means we decided. */
+  status: "draft" | "agreed";
+  addedBy?: PersonId | null;
+  needsResearch?: boolean;
+  hidden?: boolean;
+};
+
+/** A place worth doing at a stop that is not on a day yet. */
+export type Idea = PlanItem & {
+  stopId: string;
+  /** The heading it is listed under: "שווקים", "קניונים חדשים". */
+  group: string;
+  hidden?: boolean;
 };
 
 export type TripState = {
@@ -125,6 +181,9 @@ export type TripState = {
   hotels: Hotel[];
   moves: Move[];
   notes: Record<string, string[]>;
+  /** Missing in states saved before day plans existed. */
+  plans?: DayPlan[];
+  ideas?: Idea[];
   log: LogEntry[];
 };
 
@@ -143,7 +202,7 @@ export type Op =
   | { op: "hideMove"; moveId: string }
   | { op: "addNote"; date: string; text: string }
   // Research updates, token-protected.
-  | { op: "upsert"; collection: "stops" | "hotels" | "moves"; item: Stop | Hotel | Move; text?: string }
+  | { op: "upsert"; collection: "stops" | "hotels" | "moves" | "plans" | "ideas"; item: Stop | Hotel | Move | DayPlan | Idea; text?: string }
   | { op: "setNotes"; date: string; notes: string[] };
 
 export type OpRequest = Op & { by?: PersonId | null };

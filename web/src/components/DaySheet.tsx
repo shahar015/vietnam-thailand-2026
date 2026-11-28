@@ -1,6 +1,8 @@
 import { personName } from "@/lib/seed";
 import { DOW, TRIP_END, dayMonth, isFullMoon, moon, movesOn, peopleOn, pickOf, stopForNight, weekday } from "@/lib/trip";
 import type { Move } from "@/lib/types";
+import { ideaCount, plansOn } from "@/lib/plans";
+import { PlanTimeline } from "./DayPlan";
 import { HotelLine, dateSpan } from "./StopView";
 import type { AppApi } from "./TripApp";
 import { ClaudeMark, FriendMark, Icon, Moon, Row, RowIcon, Section, Sheet } from "./ui";
@@ -27,7 +29,7 @@ export function DaySheet({ api, date, onClose }: { api: AppApi; date: string; on
   );
 }
 
-/** Everything about one day: the moon, who's here, what moves, notes, and where we sleep. */
+/** Everything about one day: the plan first, then what moves, notes, where we sleep and who's here. */
 export function DayDetail({ api, date }: { api: AppApi; date: string }) {
   const st = stopForNight(api.state, date);
   const moves = movesOn(api.state, date);
@@ -36,6 +38,8 @@ export function DayDetail({ api, date }: { api: AppApi; date: string }) {
   const full = isFullMoon(date);
   const pick = st && pickOf(api.state, st);
   const lit = Math.round(moon(date).lit * 100);
+  const plans = plansOn(api.state, date);
+  const ideas = st ? ideaCount(api.state, st.id) : 0;
 
   return (
     <>
@@ -48,16 +52,15 @@ export function DayDetail({ api, date }: { api: AppApi; date: string }) {
         </div>
       </div>
 
-      <Section title="מי בטיול">
-        <div className="flex flex-wrap gap-2 px-4 py-3.5">
-          {people.map((p) => (
-            <span key={p} className="flex items-center gap-1.5 rounded-full bg-fill py-1 pe-3 ps-1 text-[15px] font-medium">
-              <span className="flex size-6 items-center justify-center rounded-full bg-[linear-gradient(#a1a1a6,#86868b)] text-[12px] font-semibold text-white">{personName(p).slice(0, 1)}</span>
-              {personName(p)}
-            </span>
-          ))}
-        </div>
-      </Section>
+      {plans.map((p) => <PlanTimeline key={p.id} api={api} plan={p} />)}
+      {plans.length === 0 && st && ideas > 0 && (
+        <Section title="התוכנית">
+          <Row onClick={() => api.open({ kind: "ideas", stopId: st.id })} leading={<Icon name="bulb" className="text-tint" />}>
+            <span className="block text-[15px] text-label2">עוד אין תוכנית ליום הזה.</span>
+            <span className="block text-tint">רעיונות ל{st.name}</span>
+          </Row>
+        </Section>
+      )}
 
       <Section title="נסיעות ופעילויות"
         action={<button type="button" onClick={() => api.open({ kind: "addMove", date })} className="min-h-9 px-1 text-[15px] font-semibold text-tint">הוספה</button>}>
@@ -86,6 +89,17 @@ export function DayDetail({ api, date }: { api: AppApi; date: string }) {
         ) : (
           <Row><span className="text-[15px] text-label2">{date === TRIP_END ? "טסים הביתה." : "אין עצירה בתאריך הזה."}</span></Row>
         )}
+      </Section>
+
+      <Section title="מי בטיול">
+        <div className="flex flex-wrap gap-2 px-4 py-3.5">
+          {people.map((p) => (
+            <span key={p} className="flex items-center gap-1.5 rounded-full bg-fill py-1 pe-3 ps-1 text-[15px] font-medium">
+              <span className="flex size-6 items-center justify-center rounded-full bg-[linear-gradient(#a1a1a6,#86868b)] text-[12px] font-semibold text-white">{personName(p).slice(0, 1)}</span>
+              {personName(p)}
+            </span>
+          ))}
+        </div>
       </Section>
     </>
   );

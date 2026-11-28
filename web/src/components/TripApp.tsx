@@ -7,11 +7,13 @@ import type { OpRequest, PersonId, TripState } from "@/lib/types";
 import { CalendarTab } from "./CalendarTab";
 import { ChangesTab } from "./ChangesTab";
 import { DaySheet } from "./DaySheet";
+import { IdeasSheet, PlaceSheet } from "./DayPlan";
 import { HotelSheet } from "./HotelSheet";
 import { MoneySheet } from "./MoneySheet";
 import { MeSheet, Welcome } from "./Onboarding";
 import { RouteTab } from "./RouteTab";
 import { StopView } from "./StopView";
+import { TransportSheet } from "./TransportSheet";
 import { AddHotelSheet, AddMoveSheet, AddNoteSheet, AddStopSheet, EditStopSheet, RoomsSheet } from "./forms";
 import { Icon } from "./ui";
 import { useScreen, type Modal, type Tab } from "./useScreen";
@@ -176,6 +178,9 @@ export function TripApp({ initial }: { initial: TripState }) {
       {modal?.kind === "addMove" && <AddMoveSheet api={api} date={modal.date} onClose={close} />}
       {modal?.kind === "addNote" && <AddNoteSheet api={api} date={modal.date} onClose={close} />}
       {modal?.kind === "money" && <MoneySheet key={modal.country} api={api} country={modal.country} onClose={close} />}
+      {modal?.kind === "transit" && <TransportSheet key={modal.country} api={api} country={modal.country} onClose={close} />}
+      {modal?.kind === "place" && <PlaceSheet key={modal.id} api={api} id={modal.id} onClose={close} />}
+      {modal?.kind === "ideas" && <IdeasSheet api={api} stopId={modal.stopId} onClose={close} />}
       {modal?.kind === "me" && <MeSheet me={me} onChoose={chooseMe} onClose={close} onReplay={() => { close(); setReplay(true); }} />}
       {welcome && !modal && <Welcome me={me} onChoose={chooseMe} onDone={finishWelcome} />}
 

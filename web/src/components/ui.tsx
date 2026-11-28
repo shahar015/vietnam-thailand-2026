@@ -35,6 +35,17 @@ const P: Record<string, string> = {
   trash: "M5 7h14M10 7V4h4v3m-7 0 1 13h8l1-13",
   edit: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
   cash: "M3.5 7h17a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 10v4m12-4v4",
+  bag: "M6 8h12l-1 12H7L6 8Zm3 0V6.5a3 3 0 0 1 6 0V8",
+  basket: "M4 9.5 5.5 4h13L20 9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1 2.5 2.6 2.5S20 10.9 20 9.5M5.5 12v8h13v-8M10 20v-4.5h4V20",
+  temple: "M12 3 10 6h4l-2-3ZM5 10l7-4 7 4M4 10h16M6 10v9m12-9v9M3.5 19h17M10 19v-4.5h4V19",
+  fork: "M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6m7.5 12V3c-1.9 1-3 3.3-3 6v4h3",
+  moonstar: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z",
+  leaf: "M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4.5l3 2",
+  train: "M7 4h10a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2ZM5 11h14M8 21l1.5-4m6.5 4-1.5-4M8.5 14h.01M15.5 14h.01",
+  umbrella: "M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Zm0 9v7a2 2 0 0 0 4 0",
+  route: "M6 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 16.5h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16",
+  phone: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3Zm3 15h2",
 };
 export function Icon({ name, size = 22, className = "", label, weight = 1.9 }: { name: string; size?: number; className?: string; label?: string; weight?: number }) {
   return (
@@ -45,6 +56,16 @@ export function Icon({ name, size = 22, className = "", label, weight = 1.9 }: {
     </svg>
   );
 }
+/** Hebrew text with English names inside ("ב־MRT מ־Sukhumvit ל־Kamphaeng Phet"). Each Latin run is
+    isolated in <bdi>, so neighbouring names, numbers and punctuation don't swap places in right-to-left. */
+// A run starts with a letter and ends with a letter or digit, so a sentence's final period stays outside it.
+const WORD = "[A-Za-zÆæ0-9](?:[A-Za-zÆæ0-9'’&.]*[A-Za-zÆæ0-9])?";
+const LATIN_RUN = new RegExp(`([A-Za-zÆæ](?:[A-Za-zÆæ0-9'’&.]*[A-Za-zÆæ0-9])?(?:[ -]${WORD})*)`);
+export function Bidi({ text }: { text: string }) {
+  const parts = text.split(LATIN_RUN);
+  return <>{parts.map((p, i) => (i % 2 ? <bdi key={i}>{p}</bdi> : p))}</>;
+}
+
 /** Forward chevron for a row: in right-to-left it points left. */
 export const Chevron = () => <Icon name="chevron" size={15} weight={2.4} className="text-[#c4c4c7]" />;
 
