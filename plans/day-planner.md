@@ -92,3 +92,8 @@ The owner's own words, kept so nothing is lost across context compactions. Updat
 - Black Friday is real only at the Central malls (27–30 Nov). It isn't a reason to plan around Paragon or the EM District.
 - Several places he remembers are gone or changed: Pantip, The Market and Jodd Fairs Rama 9.
 - The flight to Chiang Mai on 1 Dec isn't booked yet, and its time decides Tuesday morning.
+
+### Sat 28 Nov, evening (what actually happened)
+- Chatuchak, then the Red Building vintage mall (Tuek Daeng / Bang Sue Junction, opposite the market, open to 22:00 Fri–Sun). They skipped Mixt Chatuchak.
+- They dropped tonight's fireworks and went straight to Yaowarat for food. The fireworks repeat on Sun 29 Nov at 20:45; offer them for Sunday's plan.
+- A power bank is still needed. Buy one with a clear mAh/Wh label (the 1 Dec flight); MBK if not tonight at a 7-Eleven.
