@@ -97,3 +97,8 @@ The owner's own words, kept so nothing is lost across context compactions. Updat
 - Chatuchak, then the Red Building vintage mall (Tuek Daeng / Bang Sue Junction, opposite the market, open to 22:00 Fri–Sun). They skipped Mixt Chatuchak.
 - They dropped tonight's fireworks and went straight to Yaowarat for food. The fireworks repeat on Sun 29 Nov at 20:45; offer them for Sunday's plan.
 - A power bank is still needed. Buy one with a clear mAh/Wh label (the 1 Dec flight); MBK if not tonight at a 7-Eleven.
+
+### Answers, Sat 28 Nov night
+- Adi has never seen the temples. Sunday 29 is now **agreed**: Grand Palace 08:30, Wat Pho, Wat Arun, lunch in Talat Noi, optional hotel rest, Golden Mount fair (last day), fireworks 20:45 (last night). The temples idea is hidden since it's on the day now.
+- No Muay Thai fight to watch: Adi wants a **Muay Thai lesson** some time, not to watch one. The Buakaw-night idea is hidden. To plan: a beginner class, most likely in Chiang Mai or Pai (many gyms, relaxed days), not Bangkok.
+- Still open: Monday as a Siam loop on foot (Platinum, CentralWorld for Black Friday, Paragon, MBK), plus the VAT refund tip; whether Park Inn is booked; the 1 Dec flight time.
