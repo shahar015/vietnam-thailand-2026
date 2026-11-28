@@ -71,7 +71,7 @@ The owner's own words, kept so nothing is lost across context compactions. Updat
   - Laos: unknown, to be researched.
 - Bangkok facts (28 Nov):
   - Park Inn is ~400 m in a straight line from BTS Nana (~7 min walk) and ~630 m from MRT Sukhumvit / BTS Asok (~10 min).
-  - The MRT takes a contactless Visa or Mastercard at the gate: one card per person, and tap the same card out. Fares ฿17–45.
+  - The MRT takes a contactless Visa or Mastercard **credit** card from any issuer at the gate (seen on the station sign on 28 Nov). Debit cards work only from Thai banks, so an Israeli debit card, Revolut or Wise needs a token. One card per person; tap the same card out. Fares ฿17–45.
   - The BTS doesn't take bank cards. Use a single ticket from the machine (coins or notes) or a Rabbit card (~฿120 to issue). Fares ฿17–65.
   - The ฿20 flat fare is for Thai ID holders only.
 
