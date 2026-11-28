@@ -75,6 +75,17 @@ The owner's own words, kept so nothing is lost across context compactions. Updat
   - The BTS doesn't take bank cards. Use a single ticket from the machine (coins or notes) or a Rabbit card (~฿120 to issue). Fares ฿17–65.
   - The ฿20 flat fare is for Thai ID holders only.
 
+### Shipped 28 Nov (commits c7378db, afbac04)
+- Day plans, ideas and the transport guide are live.
+- Bangkok has 4 plans: Sat 28 agreed; Sun 29, Mon 30 and Tue 1 are drafts. It also has 14 ideas, in groups ranked shopping, then luxury, then non-shopping. The builder is the scratchpad's `bkk/build.cjs`; the content is also in this folder's research files.
+- A code review found nothing critical. Fixed: upsert validation, a sheet for a removed place, separate calendar labels.
+- Not done: phase B (friends edit plans), and the Laos stop notes (only the country sheet exists).
+- Still open with Shahar:
+  - Has Adi seen the temples?
+  - Muay Thai on Sun or Mon?
+  - Is Park Inn booked?
+  - The flight time on 1 Dec. The flight isn't booked.
+
 ### Push-back given on the plan (28 Nov)
 - Don't make two pure mall days. Bangkok heat means outdoors in the morning, air-conditioned malls in the afternoon and night markets in the evening, so every day is mixed.
 - Chatuchak can only be Sunday 29. Yaowarat food has to be Sat or Sun, not Monday.
