@@ -58,11 +58,13 @@ function Month({ api, ym, day, onDay, titled }: { api: AppApi; ym: string; day: 
           const on = d === day;
           const isToday = d === api.today;
           const full = isFullMoon(d);
-          const busy = movesOn(api.state, d).length > 0 || plansOn(api.state, d).length > 0;
+          const hasMoves = movesOn(api.state, d).length > 0;
+          const hasPlan = plansOn(api.state, d).length > 0;
+          const busy = hasMoves || hasPlan;
           const st = stopForNight(api.state, d);
           return (
             <button key={d} type="button" disabled={!inTrip} onClick={() => onDay(d)} aria-pressed={on}
-              aria-label={`יום ${DOW[weekday(d)]}, ${dayMonth(d)}${st ? `, ${st.name}` : ""}${busy ? ", יש תוכניות" : ""}${full ? ", ירח מלא" : ""}`}
+              aria-label={`יום ${DOW[weekday(d)]}, ${dayMonth(d)}${st ? `, ${st.name}` : ""}${hasPlan ? ", יש תוכנית" : ""}${hasMoves ? ", יש נסיעות" : ""}${full ? ", ירח מלא" : ""}`}
               className="flex h-[54px] flex-col items-center justify-start gap-[3px] pt-1 disabled:opacity-100">
               <span className={`flex size-9 items-center justify-center rounded-full text-[19px] tabular transition-colors ${
                 on ? "bg-tint font-semibold text-white" : isToday ? "font-semibold text-[#ff3b30]" : inTrip ? "text-label" : "text-[#c7c7cc]"}`}>

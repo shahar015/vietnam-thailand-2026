@@ -115,10 +115,19 @@ function Leg({ text }: { text: string }) {
   );
 }
 
+/** A link to a place or a stop that was removed since it was shared. */
+function Missing({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet onClose={onClose} height="fit">
+      <p className="px-1 pb-6 pt-1 text-[17px] leading-[24px]">המקום הזה כבר לא בתוכנית. אולי הוא הוסר או הוחלף.</p>
+    </Sheet>
+  );
+}
+
 /** One place: why, constraints, how to get there, tips, and buttons to the map and the site. */
 export function PlaceSheet({ api, id, onClose }: { api: AppApi; id: string; onClose: () => void }) {
   const found = findPlace(api.state, id);
-  if (!found) return null;
+  if (!found) return <Missing onClose={onClose} />;
   const { item, plan } = found;
   const k = PLAN_KIND[item.kind] ?? PLAN_KIND.sight;
   const map = placeMapLink(item);
@@ -181,7 +190,7 @@ export function PlaceSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
 /** Everything researched for a stop that isn't on a day yet, grouped, one tap from its details. */
 export function IdeasSheet({ api, stopId, onClose }: { api: AppApi; stopId: string; onClose: () => void }) {
   const stop = api.state.stops.find((s) => s.id === stopId);
-  if (!stop) return null;
+  if (!stop) return <Missing onClose={onClose} />;
   const groups = ideaGroups(api.state, stopId);
   return (
     <Sheet onClose={onClose} title={`רעיונות ל${stop.name}`}>

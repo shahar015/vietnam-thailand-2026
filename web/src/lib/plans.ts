@@ -22,7 +22,9 @@ export const plansOf = (t: TripState, stopId: string): DayPlan[] =>
 /** A stop's unscheduled ideas, grouped by heading in first-seen order. */
 export function ideaGroups(t: TripState, stopId: string): { group: string; ideas: Idea[] }[] {
   const out: { group: string; ideas: Idea[] }[] = [];
-  for (const idea of (t.ideas ?? []).filter((i) => !i.hidden && i.stopId === stopId)) {
+  const list = (t.ideas ?? []).filter((i) => !i.hidden && i.stopId === stopId);
+  // A stable sort keeps insertion order among ideas of the same rank.
+  for (const idea of [...list].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))) {
     const g = out.find((x) => x.group === idea.group);
     if (g) g.ideas.push(idea);
     else out.push({ group: idea.group, ideas: [idea] });

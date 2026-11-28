@@ -157,6 +157,7 @@ export function applyOp(prev: TripState, req: OpRequest, opts: { admin?: boolean
     case "upsert": {
       if (!opts.admin) fail("אין הרשאה");
       if (!Object.hasOwn(UPSERT_KIND, req.collection)) fail("אוסף לא מוכר");
+      checkItem(req.collection, req.item);
       // States saved before day plans existed have no `plans` or `ideas` yet.
       const list = (s[req.collection] ??= []) as { id: string }[];
       const i = list.findIndex((x) => x.id === req.item.id);
@@ -181,6 +182,24 @@ export function applyOp(prev: TripState, req: OpRequest, opts: { admin?: boolean
   s.rev = prev.rev + 1;
   s.log = s.log.slice(0, 300);
   return s;
+}
+
+/** Rejects an upsert whose shape would break a screen for everyone (a plan without items, say). */
+function checkItem(collection: string, item: unknown): void {
+  const x = item as Record<string, unknown> | null;
+  if (!x || typeof x.id !== "string" || !x.id) fail("חסר מזהה");
+  const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const placeOk = (p: unknown) => {
+    const q = p as Record<string, unknown> | null;
+    return !!q && typeof q.id === "string" && typeof q.title === "string" && typeof q.kind === "string";
+  };
+  if (collection === "plans") {
+    if (!isDate(x.date) || typeof x.stopId !== "string" || typeof x.title !== "string") fail("תוכנית בלי תאריך, עצירה או כותרת");
+    if (!Array.isArray(x.items) || !x.items.every(placeOk)) fail("תוכנית עם מקומות לא תקינים");
+    const ids = (x.items as { id: string }[]).map((p) => p.id);
+    if (new Set(ids).size !== ids.length) fail("מזהה כפול בתוכנית");
+  }
+  if (collection === "ideas" && (!placeOk(x) || typeof x.stopId !== "string" || typeof x.group !== "string")) fail("רעיון לא תקין");
 }
 
 function fail(msg: string): never {

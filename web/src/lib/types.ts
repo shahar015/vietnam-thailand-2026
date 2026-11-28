@@ -172,6 +172,8 @@ export type Idea = PlanItem & {
   stopId: string;
   /** The heading it is listed under: "שווקים", "קניונים חדשים". */
   group: string;
+  /** Lower comes first; groups follow their first idea. Without it, insertion order. */
+  rank?: number;
   hidden?: boolean;
 };
 
