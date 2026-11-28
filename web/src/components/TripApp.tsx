@@ -8,6 +8,7 @@ import { CalendarTab } from "./CalendarTab";
 import { ChangesTab } from "./ChangesTab";
 import { DaySheet } from "./DaySheet";
 import { HotelSheet } from "./HotelSheet";
+import { MoneySheet } from "./MoneySheet";
 import { MeSheet, Welcome } from "./Onboarding";
 import { RouteTab } from "./RouteTab";
 import { StopView } from "./StopView";
@@ -174,6 +175,7 @@ export function TripApp({ initial }: { initial: TripState }) {
       {modal?.kind === "addStop" && <AddStopSheet api={api} onClose={close} />}
       {modal?.kind === "addMove" && <AddMoveSheet api={api} date={modal.date} onClose={close} />}
       {modal?.kind === "addNote" && <AddNoteSheet api={api} date={modal.date} onClose={close} />}
+      {modal?.kind === "money" && <MoneySheet key={modal.country} api={api} country={modal.country} onClose={close} />}
       {modal?.kind === "me" && <MeSheet me={me} onChoose={chooseMe} onClose={close} onReplay={() => { close(); setReplay(true); }} />}
       {welcome && !modal && <Welcome me={me} onChoose={chooseMe} onDone={finishWelcome} />}
 

@@ -28,6 +28,8 @@ Next.js 16 (App Router, `cacheComponents: true`), React 19, Tailwind v4, TypeScr
 - **Research** uses the admin op `upsert` (replace or insert a whole stop, hotel or move), allowed only with the header `x-research-token` = env `RESEARCH_TOKEN`. The value is in Vercel and in the git-ignored repo-root `.env.local`. Never print it or put it in the repo.
 - Without `BLOB_READ_WRITE_TOKEN` (local dev), state is kept in memory, and the page and the API routes hold separate copies, so a change made through the API doesn't show on a page reload. Only a local quirk.
 
+Money and ATMs (28 Nov): static advice in `lib/money.ts` (`STOP_MONEY` per Thailand stop id, `COUNTRY_MONEY` for Thailand and Laos), shown by `components/MoneySheet.tsx`: a "כסף ומזומן" section on each stop and a sheet `?sheet=money&of=th|la`. It is code, not Blob state: edit and deploy to change it. A new Thailand or Laos stop needs its own `STOP_MONEY` entry.
+
 Key files: `lib/types.ts` (data model and ops), `lib/score.ts` (our score), `lib/trip.ts` (dates, rooms, prices, Booking links, map legs), `components/` (screens; `ui.tsx` holds the shared iOS building blocks), `lib/geo.json` (Natural Earth 1:50m coastlines for the map).
 
 ### Data rules worth knowing

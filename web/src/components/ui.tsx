@@ -34,6 +34,7 @@ const P: Record<string, string> = {
   bulb: "M9.5 18h5m-4 3h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z",
   trash: "M5 7h14M10 7V4h4v3m-7 0 1 13h8l1-13",
   edit: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
+  cash: "M3.5 7h17a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 10v4m12-4v4",
 };
 export function Icon({ name, size = 22, className = "", label, weight = 1.9 }: { name: string; size?: number; className?: string; label?: string; weight?: number }) {
   return (

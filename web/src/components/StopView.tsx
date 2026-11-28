@@ -4,6 +4,7 @@ import { DOW, centerOf, toCenterLabel, dates, dayMonth, getThere, isFullMoon, sp
 import type { Hotel, Stop } from "@/lib/types";
 import { AreaGuide } from "./AreaGuide";
 import { BookButtons } from "./BookButtons";
+import { StopMoney } from "./MoneySheet";
 import type { AppApi } from "./TripApp";
 import { BookedMark, ClaudeMark, FriendMark, GlassPill, Icon, InfoStrip, Moon, Row, Screen, Section, Tip } from "./ui";
 
@@ -76,6 +77,8 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
             <Row leading={<Icon name="car" className="text-label2" />}><span className="text-[15px] leading-[20px]">{stop.rides}</span></Row>
           </Section>
         )}
+
+        <StopMoney api={api} stop={stop} />
 
         <Section title="הלילות כאן">
           {dates(stop.from, stop.to).slice(0, -1).map((d) => (
