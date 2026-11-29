@@ -102,3 +102,9 @@ The owner's own words, kept so nothing is lost across context compactions. Updat
 - Adi has never seen the temples. Sunday 29 is now **agreed**: Grand Palace 08:30, Wat Pho, Wat Arun, lunch in Talat Noi, optional hotel rest, Golden Mount fair (last day), fireworks 20:45 (last night). The temples idea is hidden since it's on the day now.
 - No Muay Thai fight to watch: Adi wants a **Muay Thai lesson** some time, not to watch one. The Buakaw-night idea is hidden. To plan: a beginner class, most likely in Chiang Mai or Pai (many gyms, relaxed days), not Bangkok.
 - Still open: Monday as a Siam loop on foot (Platinum, CentralWorld for Black Friday, Paragon, MBK), plus the VAT refund tip; whether Park Inn is booked; the 1 Dec flight time.
+
+### Reset, Sun 29 Nov morning
+- Shahar: the temples may not interest them that much, and they're afraid they won't fit all the shopping in. So today is malls, then out in time for the fireworks (last night), plus the other thing from yesterday's plan (the Golden Mount fair, also its last day). Whatever malls don't get done today continue tomorrow.
+- Sunday 29 is now **agreed** as: BTS Nana → Chit Lom, then all on foot on the Ratchaprasong skywalk: Platinum (first, before it fills up), centralwOrld (Central's Black Friday, ends 30 Nov), Siam Paragon/Center/Discovery, MBK (optional). ~17:30 Bolt to the Golden Mount (also a temple, so Adi sees one), ~20:00 walk to Memorial Bridge for the 20:45 fireworks, MRT home from Sanam Chai.
+- Monday 30 (draft): leftovers (MBK, or centralwOrld before the sale ends), Terminal 21, EmQuartier/Emporium/EmSphere, rest, Central Park rooftop sunset, Jodd Fairs Ratchada.
+- Ideas: MBK, Siam, Terminal 21 and EmQuartier are hidden (now on days). The temples idea is visible again, in case a morning frees up (for example 1 Dec, if the flight is late).
