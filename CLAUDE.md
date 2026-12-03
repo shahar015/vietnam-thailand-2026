@@ -13,7 +13,7 @@ The live app is the source of truth for dates; this is the outline as of 18 Nov.
 - People: שחר `shahar`, עדי `adi`, רוני `roni`, יהל `yahel`, אופיר `ofir` (a woman), לורן `lauren` (Ofir's friend), מיכל `michal` and יונתן `yonatan` (a couple). Shir was removed on 24 Nov (she didn't come to Thailand). People are listed in code (`PEOPLE` in `lib/seed.ts`, `PersonId` in `lib/types.ts`); adding someone needs a deploy.
 - Vietnam, 8 of them from Sapa on (Hanoi 2–3 was before Michal and Yonatan): Hanoi 2–3 (Golden Lotus), Sapa 4–7, Ha Giang 7–8, the loop 8–10, Tam Coc 11–13 (Tam Coc Lighthouse), Phu Quoc 13–18 (a 5-bedroom villa at Sunset Sanato), Hoi An 18–21 (the group at Chillax Old Town; Shahar alone at Emerald Riverside 18–20). The Hanoi night on 13 Nov and Da Nang were dropped.
 - Usual rooms: Michal + Yonatan, Lauren + Ofir + Adi, Shahar + Yahel + Roni. So research Vietnam stops for 1 double + 2 real triples (see the rules below).
-- Thailand, Shahar + Adi (replanned 24 Nov after a Vietnam visa problem kept them in Hoi An until 28 Nov): Da Nang → Bangkok 28 Nov, Bangkok 28 Nov–1 Dec (Park Inn Sukhumvit 13), Chiang Mai 1–4, Pai 4–9 (changed 28 Nov), Koh Samui 9–13, Koh Tao 13–15, Koh Phangan 15–18 (Half Moon: Harmony Beach 16 Dec, Magic Forest 17 Dec, in Ban Tai). 8 Dec is Adi's birthday (in Pai): never a travel day. Open after 18 Dec; Shahar flies home from Bangkok on 31 Dec (Etihad) and needs a visa extension before 27 Dec.
+- Thailand, Shahar + Adi (replanned 24 Nov after a Vietnam visa problem kept them in Hoi An until 28 Nov): Da Nang → Bangkok 28 Nov, Bangkok 28 Nov–1 Dec (Park Inn Sukhumvit 13), Chiang Mai 1–5 (Raming Lodge), Pai 5–9 (changed 2 Dec; Ai Pai Hotel booked), Koh Samui 9–13, Koh Tao 13–15, Koh Phangan 15–18 (Half Moon: Harmony Beach 16 Dec, Magic Forest 17 Dec, in Ban Tai). 8 Dec is Adi's birthday (in Pai): never a travel day. Open after 18 Dec; Shahar flies home from Bangkok on 31 Dec (Etihad) and needs a visa extension before 27 Dec.
 - The other six continue in Vietnam after 21 Nov; their plan isn't in the app yet.
 - Domestic flights, buses and ferries are in the app as moves with prices and links.
 - Hotel taste: a real hotel feel, not hostels; good location; mid-range, not Amari, Kalima or Marriott level. On Samui: near Ark Bar but quieter. They disliked vegan-only "Away Chiang Mai".
@@ -77,6 +77,7 @@ What the group wants:
 - Real hotels and resorts with a reception. No homestays, guesthouses or hostels; no villas unless the owner asks for one.
 - Good value, so all the friends agree on the price. They like a pool and a spa, and want to be near the center or old town.
 - When friends send suggestions, check every one of them, then say whether something outside their list beats it.
+- The owner's checklist (3 Dec), in order: a 24/7 reception, a real lobby, renovated bright rooms (old dark wood everywhere means unrenovated, unless it's a deliberate bungalow or nature place), daily cleaning, a 7-Eleven nearby and a close location, and a large bathroom with a glass shower enclosure (very important). The Booking score is only a floor of about 8.0, not the ranking. Raming Lodge (Booking about 8.2) beat every 9+ pick in Chiang Mai. Name the renovated room type when a hotel has old and new ones.
 
 Rooms:
 - A couple always gets its own room. Otherwise 2 per room is preferred and 3 is fine in a bigger room. Never 4, unless it's a suite with 2 bathrooms.
@@ -105,6 +106,14 @@ How to collect (save tokens):
   - Each offer's `rooms_left` says how many of that type are free, and Agoda may list a type with fewer than you asked for.
 
   To find a hotel's Agoda path, in an agoda.com tab: `GET /api/cronos/search/GetUnifiedSuggestResult/3/1/1/0/en-us/?searchText=<name>&origin=IL&cid=-1&pageTypeId=1` gives the property id (`ObjectId`). Then `fetch('/accom/property?propertyId=<id>')` and take the `defaultSearchURL` path from the HTML. It may carry the hotel's old name (Paradox is `four-points-by-sheraton-bangkok-sukhumvit-15-h9568160`); that's fine. The hotelrate quote needs that real path; `/accom/property` URLs fall back to a search. In Git Bash, pass paths without a leading slash, or set `MSYS_NO_PATHCONV=1`.
+
+  Agoda facts without a browser: plain `curl` of `/api/cronos/property/BelowFoldParams/GetSecondaryData?checkIn=…&los=N&adults=2&rooms=1&hotel_id=<id>&all=false&price_view=0&pagetypeid=7` returns the following (the id comes from `selectedproperty=` in the suggest result):
+  - `aboutHotel.featureGroups`: "Front desk [24-hour]", "Daily housekeeping", "Elevator"
+  - `aboutHotel.usefulInfoGroups`: year opened, most recent renovation, number of rooms
+  - `reviews`: score and count
+  - `mosaicInitData.images`: photos titled by room type, "Lobby" and "Bathroom"
+
+  Look at the lobby, room and bathroom photos (tile them with ffmpeg `hstack`). POST `/api/cronos/property/review/ReviewComments` with `{"hotelId":…,"page":1,"pageSize":40,"sorting":1,"providerIds":[332],"filters":{"language":[1]}}` gives recent reviews. Booking search filter `hotelfacility=8` = 24-hour front desk.
 
   Booking area searches: `ss=<landmark>` with `order=distance_from_search` returns at most 20 cards and ignores `offset`, so split by nightly price with `nflt=price=USD-<lo>-<hi>-1` buckets.
 
