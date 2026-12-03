@@ -3,7 +3,7 @@ import type { Hotel, Move, PersonId, Stop, TripState } from "./types";
 
 export const TRIP_START = "2026-11-02";
 /** The calendar's last day. The route itself ends where the last stop does. */
-export const TRIP_END = "2026-12-31";
+export const TRIP_END = "2027-01-04";
 
 const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 /** "נובמבר" for a "YYYY-MM…" date. */

@@ -4,7 +4,7 @@ import { DayDetail } from "./DaySheet";
 import type { AppApi } from "./TripApp";
 import { Moon, Screen, Tip } from "./ui";
 
-/** "YYYY-MM" for every month from the trip's start to the last stop's checkout. */
+/** "YYYY-MM" for every month from the trip's start to `lastDay`. */
 function tripMonths(lastDay: string): string[] {
   const out: string[] = [];
   let [y, m] = TRIP_START.slice(0, 7).split("-").map(Number);
@@ -25,8 +25,14 @@ const lastDayOf = (ym: string) => {
 
 export function CalendarTab({ api, day, onDay }: { api: AppApi; day: string; onDay: (d: string) => void }) {
   const lastStop = visibleStops(api.state).at(-1);
-  const months = tripMonths(lastStop ? lastStop.to : TRIP_START);
-  const subtitle = months.length === 1 ? `${monthName(months[0])} 2026` : `${monthName(months[0])} עד ${monthName(months[months.length - 1])} 2026`;
+  // The calendar runs to the last stop's checkout, or further when a move (the flight home) comes later.
+  const lastMove = api.state.moves.filter((m) => !m.hidden && m.date <= TRIP_END).map((m) => m.date).sort().at(-1);
+  const months = tripMonths([lastStop ? lastStop.to : TRIP_START, lastMove ?? TRIP_START].sort()[1]);
+  const first = months[0], last = months[months.length - 1];
+  const year = (ym: string) => ym.slice(0, 4);
+  const subtitle = months.length === 1 ? `${monthName(first)} ${year(first)}`
+    : year(first) === year(last) ? `${monthName(first)} עד ${monthName(last)} ${year(last)}`
+    : `${monthName(first)} ${year(first)} עד ${monthName(last)} ${year(last)}`;
 
   return (
     <Screen title="ימים" subtitle={subtitle} leading={api.meButton}>
