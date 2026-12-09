@@ -45,6 +45,7 @@ Key files: `lib/types.ts` (data model and ops), `lib/score.ts` (our score), `lib
 - Never delete; set `hidden: true`. Keep `addedBy` forever: the purple "הצעה של X" mark must stay after research.
 - Pick rule: the highest normalized score wins, unless another hotel is within 0.25 of it and costs 60% or less. Then the cheaper one wins on value. `Stop.why` explains the pick in Hebrew. A friend can set a pick themselves; respect it unless asked.
 - **Areas (Thailand, from 24 Nov):** `Stop.areas` lists 2–3 neighborhoods, each with `about`, `pros`, `cons` and its own `center` for distances. `Hotel.areaId` puts a hotel in one. The stop screen shows an area switch, the area card, then two lists split by `TIER_SPLIT` in `lib/trip.ts`: under $40 per person per night is "בסביבות $30", from $40 is "בסביבות $50". Hotels with no area or no price fall to "מלונות נוספים".
+- **Friends' suggestions (9 Dec):** a hotel with `addedBy` shows under "ההצעות שלכם", not in the price lists, unless it is the pick, booked, or Claude sets `recommended: true` (then it stays in the lists with its purple mark). Set `recommended` only for a suggestion worth recommending on its own.
 - `Hotel.agoda` = the Agoda hotel path (`/name/hotel/city-th.html`), `Hotel.agodaTotal` = Agoda's USD total for the stay with taxes. The shown price is the cheaper of Booking and Agoda, and both get a button.
 
 ## Research runbook (checking friends' suggestions)
