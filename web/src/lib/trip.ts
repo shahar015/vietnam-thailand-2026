@@ -1,4 +1,4 @@
-import { normalize } from "./score";
+import { normalize, type Walk } from "./score";
 import type { Hotel, Move, PersonId, Stop, TripState } from "./types";
 
 export const TRIP_START = "2026-11-02";
@@ -54,10 +54,11 @@ export function hotelsOf(t: TripState, stopId: string): Hotel[] {
   return list.sort((a, b) => {
     if (a.id === st?.pickId) return -1;
     if (b.id === st?.pickId) return 1;
-    return (scoreOf(b) ?? -1) - (scoreOf(a) ?? -1);
+    return (scoreOf(b, st) ?? -1) - (scoreOf(a, st) ?? -1);
   });
 }
-export const scoreOf = (h: Hotel) => (h.booking ? normalize(h.booking).score : undefined);
+/** Our score, with the distance from the hotel's center counted in. */
+export const scoreOf = (h: Hotel, st: Stop | undefined) => (h.booking ? normalize(h.booking, st && walkOf(h, st)).score : undefined);
 export const pickOf = (t: TripState, st: Stop) => t.hotels.find((h) => h.id === (st.bookedId ?? st.pickId) && !h.hidden);
 
 /** A friend's hotel that isn't picked, booked or recommended: listed apart so it doesn't crowd Claude's lists. */
@@ -127,11 +128,23 @@ export function distanceM(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Rough door-to-door estimate: streets are ~1.3× the straight line, walking 80 m/min. */
-export function getThere(h: Hotel, st: Stop): { walk?: string; ride?: string } | null {
+/** Street distance to the hotel's center: streets are ~1.3× the straight line. */
+const streetM = (h: Hotel, st: Stop) => {
   const c = centerOf(h, st);
-  if (!h.ll || !c) return null;
-  const m = distanceM(h.ll, c.ll) * 1.3;
+  return h.ll && c ? distanceM(h.ll, c.ll) * 1.3 : null;
+};
+
+/** Walking minutes (80 m/min) to the hotel's center, for the score. */
+export function walkOf(h: Hotel, st: Stop): Walk | null {
+  const m = streetM(h, st);
+  const c = centerOf(h, st);
+  return m == null || !c ? null : { min: Math.max(1, Math.round(m / 80)), to: c.name };
+}
+
+/** Rough door-to-door estimate, walking 80 m/min. */
+export function getThere(h: Hotel, st: Stop): { walk?: string; ride?: string } | null {
+  const m = streetM(h, st);
+  if (m == null) return null;
   const walkMin = Math.max(1, Math.round(m / 80));
   const rideMin = Math.max(3, Math.round(m / 400) + 3);
   const dist = m < 1000 ? `${Math.round(m / 10) * 10} מ׳` : `${(m / 1000).toFixed(1)} ק״מ`;

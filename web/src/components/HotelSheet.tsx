@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { normalize, PRIOR_MEAN, typeLabel } from "@/lib/score";
 import type { BookingFacts } from "@/lib/types";
-import { areaOf, centerOf, toCenterLabel, getThere, headcount, nights, perNight, pickOf } from "@/lib/trip";
+import { areaOf, centerOf, toCenterLabel, getThere, walkOf, headcount, nights, perNight, pickOf } from "@/lib/trip";
 import { BookButtons } from "./BookButtons";
 import type { AppApi } from "./TripApp";
 import { BookedMark, Button, ClaudeMark, FriendMark, Icon, InfoStrip, Row, Section, Sheet } from "./ui";
@@ -17,7 +17,7 @@ export function HotelSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
   const [confirm, setConfirm] = useState(false);
   if (!h || !stop) return null;
   const isPick = pickOf(api.state, stop)?.id === h.id;
-  const n = h.booking ? normalize(h.booking) : null;
+  const n = h.booking ? normalize(h.booking, walkOf(h, stop)) : null;
   const pp = perNight(h, stop);
   const there = getThere(h, stop);
   const center = centerOf(h, stop);

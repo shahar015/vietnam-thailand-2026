@@ -68,7 +68,7 @@ function StopRow({ api, stop }: { api: AppApi; stop: Stop }) {
           {stop.bookedId && <BookedMark />}
           {pick && !stop.bookedId && pick.booking && (
             <>
-              <span className="text-[13px] text-label2 tabular">ציון {scoreOf(pick)?.toFixed(1)}</span>
+              <span className="text-[13px] text-label2 tabular">ציון {scoreOf(pick, stop)?.toFixed(1)}</span>
               {pp != null && <span className="text-[13px] text-label2 tabular">${Math.round(pp)} לאדם ללילה</span>}
             </>
           )}

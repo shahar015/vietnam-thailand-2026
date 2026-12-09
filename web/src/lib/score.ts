@@ -11,9 +11,18 @@ import type { BookingFacts } from "./types";
  * 4. Type: guesthouse/homestay/B&B −0.15, hostel −0.5.
  * 5. Location score: ±0.25 per point from 9.0 (capped ±0.3).
  * 6. Facilities score: ±0.15 per point from 8.8 (capped ±0.2).
+ * 7. Distance from the place we care about (the area's or stop's center): free up to
+ *    10 minutes' walk, then −0.05 per minute (capped −0.6). Booking's location score
+ *    rates the spot in general, not how far it is from, say, Ark Bar.
  */
 export const PRIOR_MEAN = 8.4;
 export const PRIOR_WEIGHT = 150;
+export const FREE_WALK_MIN = 10;
+const PER_EXTRA_MIN = 0.05;
+const MAX_DISTANCE_PENALTY = 0.6;
+
+/** How far a hotel is from its center, when we know: walking minutes and the center's name. */
+export type Walk = { min: number; to: string };
 
 export type ScoreLine = { label: string; delta: number };
 export type Normalized = { score: number; bayes: number; lines: ScoreLine[] };
@@ -21,7 +30,7 @@ export type Normalized = { score: number; bayes: number; lines: ScoreLine[] };
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
-export function normalize(b: BookingFacts): Normalized {
+export function normalize(b: BookingFacts, walk?: Walk | null): Normalized {
   const v = b.reviews || 0;
   const bayes = (v * b.score + PRIOR_WEIGHT * PRIOR_MEAN) / (v + PRIOR_WEIGHT);
   const lines: ScoreLine[] = [];
@@ -46,7 +55,10 @@ export function normalize(b: BookingFacts): Normalized {
   const facilities = fac ? clamp((fac - 8.8) * 0.15, -0.2, 0.2) : 0;
   if (fac) lines.push({ label: `מתקנים ${fac}`, delta: r2(facilities) });
 
-  const score = clamp(bayes + stars + photos + type + location + facilities, 0, 10);
+  const distance = walk ? -Math.min(MAX_DISTANCE_PENALTY, Math.max(0, walk.min - FREE_WALK_MIN) * PER_EXTRA_MIN) : 0;
+  if (walk) lines.push({ label: `${walk.min} דק׳ ברגל עד ${walk.to}`, delta: r2(distance) || 0 });
+
+  const score = clamp(bayes + stars + photos + type + location + facilities + distance, 0, 10);
   return { score: Math.round(score * 10) / 10, bayes: Math.round(bayes * 100) / 100, lines };
 }
 

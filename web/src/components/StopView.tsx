@@ -110,7 +110,7 @@ function PlaceCard({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel: Hotel
   const mins = (s?: string) => s?.match(/~(\d+)/)?.[1];
   const b = hotel.booking;
   const items = [
-    b && { label: "הציון שלנו", value: scoreOf(hotel)!.toFixed(1) },
+    b && { label: "הציון שלנו", value: scoreOf(hotel, stop)!.toFixed(1) },
     b && { label: "Booking", value: b.score.toFixed(1), sub: `${b.reviews.toLocaleString("en-US")} ביקורות` },
     pp != null && { label: "לאדם ללילה", value: `$${Math.round(pp)}` },
     there && { label: toCenterLabel(centerOf(hotel, stop)), value: `${mins(there.walk ?? there.ride)} דק׳`, sub: there.walk ? "ברגל" : "במונית" },
@@ -175,7 +175,7 @@ export function HotelLine({ api, stop, hotel }: { api: AppApi; stop: Stop; hotel
   const pp = perNight(hotel, stop);
   const on = perNightOn(hotel, stop);
   const there = getThere(hotel, stop);
-  const s = scoreOf(hotel);
+  const s = scoreOf(hotel, stop);
   const isPick = pickOf(api.state, stop)?.id === hotel.id;
   const booked = stop.bookedId === hotel.id;
   // Separate pieces rather than one comma-joined string, so numbers don't reorder in right-to-left text.
