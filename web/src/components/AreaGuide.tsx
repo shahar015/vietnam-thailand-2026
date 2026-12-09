@@ -5,9 +5,9 @@ import { HotelLine } from "./StopView";
 import type { AppApi } from "./TripApp";
 import { Icon, Row, Section, Segmented } from "./ui";
 
-const TIERS: { tier: Tier; title: string; empty: string }[] = [
-  { tier: "low", title: "בסביבות $30 לאדם ללילה", empty: `אין כאן מלון בסטנדרט שלנו מתחת ל־$${TIER_SPLIT} לאדם.` },
-  { tier: "high", title: "בסביבות $50 לאדם ללילה", empty: "עוד לא נמצא כאן מלון יקר יותר ששווה את ההפרש." },
+const TIERS: { tier: Tier; title: string; footer: string; empty: string }[] = [
+  { tier: "low", title: "זולים יותר", footer: `פחות מ־$${TIER_SPLIT} לאדם ללילה.`, empty: `אין כאן מלון בסטנדרט שלנו מתחת ל־$${TIER_SPLIT} לאדם.` },
+  { tier: "high", title: "יקרים יותר", footer: `$${TIER_SPLIT} לאדם ללילה ומעלה.`, empty: "עוד לא נמצא כאן מלון יקר יותר ששווה את ההפרש." },
 ];
 
 const mapsUrl = (a: Area) => `https://www.google.com/maps/search/?api=1&query=${a.center.ll.join(",")}`;
@@ -49,10 +49,10 @@ export function AreaGuide({ api, stop }: { api: AppApi; stop: Stop }) {
         </Row>
       </Section>
 
-      {TIERS.map(({ tier, title, empty }) => {
+      {TIERS.map(({ tier, title, footer, empty }) => {
         const list = inArea.filter((h) => tierOf(h, stop) === tier);
         return (
-          <Section key={tier} title={title}>
+          <Section key={tier} title={title} footer={list.length ? footer : undefined}>
             {list.length ? list.map((h) => <HotelLine key={h.id} api={api} stop={stop} hotel={h} />) : (
               <Row><span className="text-[15px] leading-[20px] text-label2">{empty}</span></Row>
             )}
