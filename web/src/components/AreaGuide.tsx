@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { hotelsOf, pickOf, tierOf, TIER_SPLIT, type Tier } from "@/lib/trip";
+import { hotelsOf, isSuggestion, pickOf, tierOf, TIER_SPLIT, type Tier } from "@/lib/trip";
 import type { Area, Stop } from "@/lib/types";
 import { HotelLine } from "./StopView";
 import type { AppApi } from "./TripApp";
@@ -19,7 +19,7 @@ export function AreaGuide({ api, stop }: { api: AppApi; stop: Stop }) {
   const [chosen, setChosen] = useState(() => areas.find((a) => a.id === pick?.areaId)?.id ?? areas[0]?.id);
   const area = areas.find((a) => a.id === chosen) ?? areas[0];
   if (!area) return null;
-  const inArea = hotelsOf(api.state, stop.id).filter((h) => h.areaId === area.id);
+  const inArea = hotelsOf(api.state, stop.id).filter((h) => h.areaId === area.id && !isSuggestion(h, stop));
 
   return (
     <>

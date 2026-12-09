@@ -1,6 +1,6 @@
 import { personName } from "@/lib/seed";
 import { typeLabel } from "@/lib/score";
-import { centerOf, toCenterLabel, getThere, spanText, headcount, hotelsOf, nights, perNight, perNightOn, pickOf, roomsOf, scoreOf, tierOf } from "@/lib/trip";
+import { centerOf, toCenterLabel, getThere, spanText, headcount, hotelsOf, isSuggestion, nights, perNight, perNightOn, pickOf, roomsOf, scoreOf, tierOf } from "@/lib/trip";
 import type { Hotel, Stop } from "@/lib/types";
 import { plansOf } from "@/lib/plans";
 import { AreaGuide } from "./AreaGuide";
@@ -21,7 +21,15 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
   const pick = pickOf(api.state, stop);
   // Hotels in a neighborhood's price lists aren't repeated below them.
   const listed = (h: Hotel) => !!stop.areas?.some((a) => a.id === h.areaId) && tierOf(h, stop) != null;
-  const others = list.filter((h) => h.id !== pick?.id && !listed(h));
+  // Friends' hotels Claude doesn't recommend get their own list, so they don't crowd the recommendations.
+  const suggested = list.filter((h) => isSuggestion(h, stop));
+  const others = list.filter((h) => h.id !== pick?.id && !listed(h) && !isSuggestion(h, stop));
+  const addRow = (
+    <Row onClick={() => api.open({ kind: "addHotel", stopId: stop.id })} chevron={false} tone="tint"
+      leading={<Icon name="plus" size={22} weight={2.2} className="text-tint" />}>
+      {stop.lodgingNote && !pick ? "הוספת מלון שהזמנו או מציעים" : "הצעת מלון"}
+    </Row>
+  );
   const n = nights(stop);
   // While a stop has planned days, the days matter more than its hotels, so they come first.
   const planned = plansOf(api.state, stop.id).length > 0;
@@ -65,19 +73,25 @@ export function StopView({ api, stopId, onBack }: { api: AppApi; stopId: string;
 
         {stop.areas?.length ? <AreaGuide api={api} stop={stop} /> : null}
 
-        {others.length > 0 && (
+        {(others.length > 0 || suggested.length > 0) && (
           <Tip id="add-hotel" title="מצאתם מלון אחר?">
-            הוסיפו אותו בסוף הרשימה. אפשר לבחור אותו כהמלצה מיד, וקלוד יבדוק אותו ויוסיף ציון, יתרונות וחסרונות.
+            הוסיפו אותו ב״ההצעות שלכם״. אפשר לבחור אותו כהמלצה מיד, וקלוד יבדוק אותו ויוסיף ציון, יתרונות וחסרונות.
           </Tip>
         )}
-        <Section title={stop.bookedId ? "אפשרויות שנבדקו" : stop.lodgingNote ? "מלון משלנו" : stop.areas?.length ? "מלונות נוספים" : "חלופות"}
-          footer={others.length > 0 ? "הציון הגדול הוא הציון שלנו: הדירוג ב־Booking, מתוקן לפי כמות הביקורות, כוכבים, איכות הדף, סוג המקום ומיקום." : undefined}>
-          {others.map((h) => <HotelLine key={h.id} api={api} stop={stop} hotel={h} />)}
-          <Row onClick={() => api.open({ kind: "addHotel", stopId: stop.id })} chevron={false} tone="tint"
-            leading={<Icon name="plus" size={22} weight={2.2} className="text-tint" />}>
-            {stop.lodgingNote && !pick ? "הוספת מלון שהזמנו או מציעים" : "הצעת מלון"}
-          </Row>
-        </Section>
+        {suggested.length > 0 && (
+          <Section title="ההצעות שלכם"
+            footer="מלונות שהוספתם. כשקלוד ממליץ על אחד מהם, הוא עובר לרשימות של ההמלצות ונשאר מסומן כהצעה שלכם.">
+            {suggested.map((h) => <HotelLine key={h.id} api={api} stop={stop} hotel={h} />)}
+            {addRow}
+          </Section>
+        )}
+        {(others.length > 0 || suggested.length === 0) && (
+          <Section title={stop.bookedId ? "אפשרויות שנבדקו" : stop.lodgingNote ? "מלון משלנו" : stop.areas?.length ? "מלונות נוספים" : "חלופות"}
+            footer={others.length > 0 ? "הציון הגדול הוא הציון שלנו: הדירוג ב־Booking, מתוקן לפי כמות הביקורות, כוכבים, איכות הדף, סוג המקום ומיקום." : undefined}>
+            {others.map((h) => <HotelLine key={h.id} api={api} stop={stop} hotel={h} />)}
+            {suggested.length === 0 && addRow}
+          </Section>
+        )}
 
         <StopTransport api={api} stop={stop} />
 

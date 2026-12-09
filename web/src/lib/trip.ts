@@ -60,7 +60,11 @@ export function hotelsOf(t: TripState, stopId: string): Hotel[] {
 export const scoreOf = (h: Hotel) => (h.booking ? normalize(h.booking).score : undefined);
 export const pickOf = (t: TripState, st: Stop) => t.hotels.find((h) => h.id === (st.bookedId ?? st.pickId) && !h.hidden);
 
-export const headcount = (st: Stop) => st.people.length || st.adults;
+/** A friend's hotel that isn't picked, booked or recommended: listed apart so it doesn't crowd Claude's lists. */
+export const isSuggestion = (h: Hotel, st: Stop) =>
+  h.addedBy !== undefined && !h.recommended && h.id !== st.pickId && h.id !== st.bookedId;
+
+export const headcount =(st: Stop) => st.people.length || st.adults;
 
 /** Rooms in order, each with the people assigned to it, plus whoever isn't assigned yet. */
 export function roomsOf(st: Stop): { rooms: PersonId[][]; unassigned: PersonId[] } {

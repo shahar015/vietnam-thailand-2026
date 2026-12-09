@@ -46,6 +46,8 @@ export type Hotel = {
   note?: string;
   /** Who suggested it, when a friend added it. */
   addedBy?: PersonId | null;
+  /** Claude counts a friend's hotel among its own recommendations, so it stays in the main lists. */
+  recommended?: boolean;
   needsResearch?: boolean;
   researchedAt?: string;
   hidden?: boolean;
