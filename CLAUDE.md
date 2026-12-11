@@ -46,6 +46,7 @@ Key files: `lib/types.ts` (data model and ops), `lib/score.ts` (our score), `lib
 - Our score counts distance (9 Dec): free up to 10 minutes' walk from the hotel's center (its area's `center`, else the stop's), then −0.05 per minute, capped −0.6. `scoreOf(h, stop)` and `normalize(b, walkOf(h, stop))`. It came after Pandora (Samui) was picked at 20 minutes from Ark Bar on a strong Booking location score.
 - Pick rule: the highest normalized score wins, unless another hotel is within 0.25 of it and costs 60% or less. Then the cheaper one wins on value. `Stop.why` explains the pick in Hebrew. A friend can set a pick themselves; respect it unless asked.
 - **Areas (Thailand, from 24 Nov):** `Stop.areas` lists 2–3 neighborhoods, each with `about`, `pros`, `cons` and its own `center` for distances. `Hotel.areaId` puts a hotel in one. The stop screen shows an area switch, the area card, then two lists split by `TIER_SPLIT` in `lib/trip.ts`: under $40 per person per night is "זולים יותר", from $40 is "יקרים יותר" (renamed 9 Dec). Cheap options that clearly beat the friends' picks belong in the lists; no fixed price target. Hotels with no area or no price fall to "מלונות נוספים".
+- `Stop.tierSplit` (11 Dec) overrides `TIER_SPLIT` for one stop: Bangkok for New Year (`bkk-ny`, Shahar alone) splits at $100, his ₪300 budget. Its pick is the best score under that budget, not the global rule.
 - **Friends' suggestions (9 Dec):** a hotel with `addedBy` shows under "ההצעות שלכם", not in the price lists, unless it is the pick, booked, or Claude sets `recommended: true` (then it stays in the lists with its purple mark). Set `recommended` only for a suggestion worth recommending on its own.
 - `Hotel.agoda` = the Agoda hotel path (`/name/hotel/city-th.html`), `Hotel.agodaTotal` = Agoda's USD total for the stay with taxes. The shown price is the cheaper of Booking and Agoda, and both get a button.
 
@@ -117,7 +118,9 @@ How to collect (save tokens):
 
   Look at the lobby, room and bathroom photos (tile them with ffmpeg `hstack`). POST `/api/cronos/property/review/ReviewComments` with `{"hotelId":…,"page":1,"pageSize":40,"sorting":1,"providerIds":[332],"filters":{"language":[1]}}` gives recent reviews. Booking search filter `hotelfacility=8` = 24-hour front desk.
 
-  Booking area searches: `ss=<landmark>` with `order=distance_from_search` returns at most 20 cards and ignores `offset`, so split by nightly price with `nflt=price=USD-<lo>-<hi>-1` buckets.
+  Booking area searches: `ss=<landmark>` with `order=distance_from_search` returns at most 20 cards and ignores `offset`, so split with `nflt=price=USD-<lo>-<hi>-1` buckets. The bucket is the price of the whole stay, not per night (checked 11 Dec). A point search works with `dest_type=latlong&latitude=…&longitude=…` and `distance=1000` in `nflt`. Search card prices can differ a lot from the hotel page (Aspira One: $749 on the card, $350 on the page), so take prices from the hotel page only.
+  Split stays (checked in Bangkok, New Year 2026): Booking's price for several nights is the sum of the nightly prices, so splitting a booking saves almost nothing.
+  Google Hotels has no MCP and ignores dates in the URL. Each hotel sheet links to it so the owner compares Expedia and Trip.com himself.
 
   In the browser, Agoda prices load only on screen, so they cost screenshots. From Israel, Agoda's search cards show ₪. Friends' Agoda share links (`agoda.com/sh-app/…`) redirect to the hotel page with their dates; check that the checkout matches the stop.
 - **Airbnb:** use the `airbnb` MCP with `ignoreRobotsText: true` (the owner approved it). For ratings, read the listing page's embedded JSON (`guestSatisfactionOverall`, `reviewCount`).
