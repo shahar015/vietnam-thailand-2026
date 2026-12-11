@@ -24,6 +24,10 @@ export const STOP_MONEY: Record<string, StopMoney> = {
     note: "כספומטים של AEON יש בתוך Big C ו־Lotus's. דולרים מחליפים ב־SuperRich: הסניף הראשי ברצ'דמרי, ליד סיאם, או הסניף באסוק בסוקומוויט.",
     search: [{ query: "AEON ATM", label: "כספומטים של AEON" }, { query: "SuperRich", label: "סניפים של SuperRich" }],
   },
+  "bkk-ny": {
+    note: "כספומטים של AEON יש בתוך Big C ו־Lotus's. דולרים מחליפים ב־SuperRich: הסניף הראשי ברצ'דמרי, ליד סיאם, או הסניף באסוק. בערב השנה החדשה כדאי להגיע עם מזומן: ליד אייקון סיאם יהיו תורים לכספומטים.",
+    search: [{ query: "AEON ATM", label: "כספומטים של AEON" }, { query: "SuperRich", label: "סניפים של SuperRich" }],
+  },
   cm: {
     note: "יש AEON בתוך Big C ו־Lotus's. בפאי, העצירה הבאה, משלמים בעיקר במזומן, אז כדאי למשוך כאן לפני שיוצאים.",
     search: [{ query: "AEON ATM", label: "כספומטים של AEON" }],
