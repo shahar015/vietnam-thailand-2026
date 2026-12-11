@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { normalize, PRIOR_MEAN, typeLabel } from "@/lib/score";
 import type { BookingFacts } from "@/lib/types";
-import { areaOf, centerOf, toCenterLabel, getThere, walkOf, headcount, nights, perNight, pickOf } from "@/lib/trip";
+import { areaOf, centerOf, toCenterLabel, getThere, googleHotelsUrl, walkOf, headcount, nights, perNight, photosUrl, pickOf } from "@/lib/trip";
 import { BookButtons } from "./BookButtons";
 import type { AppApi } from "./TripApp";
 import { BookedMark, Button, ClaudeMark, FriendMark, Icon, InfoStrip, Row, Section, Sheet } from "./ui";
@@ -77,7 +77,14 @@ export function HotelSheet({ api, id, onClose }: { api: AppApi; id: string; onCl
           </Row>
         </Section>
       )}
-      {h.note && <Section title="למה הוצע"><p className="px-4 py-3.5 text-[17px] leading-[24px]">{h.note}</p></Section>}
+      <Section footer="בגוגל בוחרים תאריכים ורואים את המחיר בכל אתר, גם ב־Expedia וב־Trip.com.">
+        {photosUrl(h, stop) && (
+          <Row href={photosUrl(h, stop)} label="תמונות ב־Booking" leading={<Icon name="photo" className="text-tint" />}>תמונות ב־Booking</Row>
+        )}
+        <Row href={googleHotelsUrl(h, stop)} label="השוואת מחירים ב־Google Hotels" leading={<Icon name="search" className="text-tint" />}>השוואת מחירים ב־Google Hotels</Row>
+      </Section>
+
+      {h.note && <Section title={h.addedBy !== undefined ? "למה הוצע" : "הערות"}><p className="px-4 py-3.5 text-[17px] leading-[24px]">{h.note}</p></Section>}
 
       {h.pros?.length ? (
         <Section title="מה טוב בו">

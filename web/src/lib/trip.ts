@@ -92,9 +92,11 @@ export const perNight = (h: Hotel, st: Stop) => {
 /** Per person per night: under this is the cheaper list ("around $30"), from it the pricier one ("around $50"). */
 export const TIER_SPLIT = 40;
 export type Tier = "low" | "high";
+/** A stop can set its own split, e.g. a solo budget in a pricey week. */
+export const tierSplitOf = (st: Stop) => st.tierSplit ?? TIER_SPLIT;
 export const tierOf = (h: Hotel, st: Stop): Tier | undefined => {
   const pp = perNight(h, st);
-  return pp == null ? undefined : pp < TIER_SPLIT ? "low" : "high";
+  return pp == null ? undefined : pp < tierSplitOf(st) ? "low" : "high";
 };
 
 export const areaOf = (h: Hotel, st: Stop) => st.areas?.find((a) => a.id === h.areaId);
@@ -110,6 +112,13 @@ export function bookingUrl(h: Hotel, st: Stop) {
   });
   return `https://www.booking.com/hotel/${h.slug}.html?${q}`;
 }
+
+/** The hotel's Booking page opened on its photo gallery. */
+export const photosUrl = (h: Hotel, st: Stop) => (h.slug ? `${bookingUrl(h, st)}&activeTab=photosGallery` : undefined);
+
+/** Google Hotels compares Booking, Agoda, Expedia, Trip.com and the hotel's own site; the dates are set there. */
+export const googleHotelsUrl = (h: Hotel, st: Stop) =>
+  `https://www.google.com/travel/search?q=${encodeURIComponent(`${h.name} ${st.country === "th" ? "Thailand" : "Vietnam"}`)}`;
 
 export function agodaUrl(h: Hotel, st: Stop) {
   const q = new URLSearchParams({

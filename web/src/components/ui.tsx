@@ -45,6 +45,7 @@ const P: Record<string, string> = {
   train: "M7 4h10a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2ZM5 11h14M8 21l1.5-4m6.5 4-1.5-4M8.5 14h.01M15.5 14h.01",
   umbrella: "M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Zm0 9v7a2 2 0 0 0 4 0",
   route: "M6 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 16.5h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16",
+  photo: "M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5ZM9 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm12 4-5-5-9 8.5",
   phone: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3Zm3 15h2",
 };
 export function Icon({ name, size = 22, className = "", label, weight = 1.9 }: { name: string; size?: number; className?: string; label?: string; weight?: number }) {

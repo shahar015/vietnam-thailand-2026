@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { hotelsOf, isSuggestion, pickOf, tierOf, TIER_SPLIT, type Tier } from "@/lib/trip";
+import { hotelsOf, isSuggestion, pickOf, tierOf, tierSplitOf, type Tier } from "@/lib/trip";
 import type { Area, Stop } from "@/lib/types";
 import { HotelLine } from "./StopView";
 import type { AppApi } from "./TripApp";
 import { Icon, Row, Section, Segmented } from "./ui";
 
-const TIERS: { tier: Tier; title: string; footer: string; empty: string }[] = [
-  { tier: "low", title: "זולים יותר", footer: `פחות מ־$${TIER_SPLIT} לאדם ללילה.`, empty: `אין כאן מלון בסטנדרט שלנו מתחת ל־$${TIER_SPLIT} לאדם.` },
-  { tier: "high", title: "יקרים יותר", footer: `$${TIER_SPLIT} לאדם ללילה ומעלה.`, empty: "עוד לא נמצא כאן מלון יקר יותר ששווה את ההפרש." },
+const tiers = (split: number): { tier: Tier; title: string; footer: string; empty: string }[] => [
+  { tier: "low", title: "זולים יותר", footer: `פחות מ־$${split} לאדם ללילה.`, empty: `אין כאן מלון בסטנדרט שלנו מתחת ל־$${split} לאדם.` },
+  { tier: "high", title: "יקרים יותר", footer: `$${split} לאדם ללילה ומעלה.`, empty: "עוד לא נמצא כאן מלון יקר יותר ששווה את ההפרש." },
 ];
 
 const mapsUrl = (a: Area) => `https://www.google.com/maps/search/?api=1&query=${a.center.ll.join(",")}`;
@@ -49,7 +49,7 @@ export function AreaGuide({ api, stop }: { api: AppApi; stop: Stop }) {
         </Row>
       </Section>
 
-      {TIERS.map(({ tier, title, footer, empty }) => {
+      {tiers(tierSplitOf(stop)).map(({ tier, title, footer, empty }) => {
         const list = inArea.filter((h) => tierOf(h, stop) === tier);
         return (
           <Section key={tier} title={title} footer={list.length ? footer : undefined}>

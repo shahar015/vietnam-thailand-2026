@@ -82,6 +82,8 @@ export type Stop = {
   area?: string;
   /** Neighborhoods compared side by side, each with cheaper and pricier hotels. */
   areas?: Area[];
+  /** USD per person per night where the cheaper list ends; `TIER_SPLIT` when missing. */
+  tierSplit?: number;
   why?: string;
   rides?: string;
   pickId?: string;
