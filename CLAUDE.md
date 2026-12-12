@@ -123,7 +123,7 @@ How to collect (save tokens):
   Google Hotels has no MCP and ignores dates in the URL. Each hotel sheet links to it so the owner compares Expedia and Trip.com himself.
 
   In the browser, Agoda prices load only on screen, so they cost screenshots. From Israel, Agoda's search cards show ₪. Friends' Agoda share links (`agoda.com/sh-app/…`) redirect to the hotel page with their dates; check that the checkout matches the stop.
-- **Airbnb:** use the `airbnb` MCP with `ignoreRobotsText: true` (the owner approved it). For ratings, read the listing page's embedded JSON (`guestSatisfactionOverall`, `reviewCount`).
+- **Airbnb:** use `node web/scripts/airbnb.mjs` (the `airbnb-search` skill in `.claude/skills`). It searches a box around a point, reads review counts from listing pages (LD+JSON `AggregateRating`), and prints one line per listing. The `airbnb` MCP searches a whole city box and wastes tokens; use it only if the script breaks.
 - Never book or pay. Give links, and remind the owner when a rate is non-refundable or only a few rooms are left.
 
 ## Design rules (the owner is strict about these)
